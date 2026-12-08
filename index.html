@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="rubric에서 2027학년도 중등 정보·컴퓨터 임용시험 전공 A·B 답안 작성과 AI 채점">
+  <title>rubric | 2027학년도 정보·컴퓨터 임용 채점</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500..800&amp;display=swap">
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="site-heading">
+        <h1>rubric</h1>
+        <span>2027학년도 정보·컴퓨터 임용 채점</span>
+      </div>
+      <nav aria-label="시험 자료와 채점 도구" class="topbar-links">
+        <a class="tool-jump" href="#grading-tools">채점으로</a>
+        <a id="problem-link" target="_blank" rel="noopener noreferrer">공식 문제지 ↗</a>
+      </nav>
+    </div>
+  </div>
+  <main id="main">
+    <div class="workspace">
+      <section class="answer-area" aria-labelledby="sheet-title">
+        <div class="answer-top">
+          <h2 id="sheet-title">답안지</h2>
+          <div class="answer-tools">
+            <a id="answer-sheet-link" target="_blank" rel="noopener noreferrer">답안지 견본 ↗</a>
+            <p id="draft-status"></p>
+          </div>
+        </div>
+        <nav id="sections" class="sections" aria-label="전공 선택"></nav>
+        <div id="sheets"></div>
+      </section>
+      <aside id="grading-tools" class="sidebar" aria-label="채점">
+        <section class="card result-card" aria-labelledby="grade-title">
+          <div class="grading-heading">
+            <h2 id="grade-title">채점</h2>
+            <a id="answer-jump" class="answer-jump" href="#sheet-title">↑ 답안지로</a>
+          </div>
+          <p id="model-status" class="status" role="status">WebGPU 지원을 확인하는 중입니다.</p>
+          <progress id="download-progress" max="100" hidden aria-label="모델 준비 진행률"></progress>
+          <dl id="totals" class="totals"></dl>
+          <p id="run-status" class="status" role="status"></p>
+          <div class="run-actions">
+            <button id="grade" class="primary" type="button" aria-describedby="grade-hint" disabled>채점 시작</button>
+            <button id="prepare" type="button" hidden>AI 채점 준비 · 약 204 MB</button>
+            <button id="cancel" type="button" hidden>취소</button>
+          </div>
+          <p id="grade-hint" class="status"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <a id="mobile-grade-jump" class="mobile-grade-jump" href="#grading-tools">채점 보기 ↓</a>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
