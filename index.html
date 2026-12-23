@@ -3,49 +3,63 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="rubric에서 2027학년도 중등 정보·컴퓨터 임용시험 전공 A·B 답안 작성과 AI 채점">
-  <title>rubric | 2027학년도 정보·컴퓨터 임용 채점</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500..800&amp;display=swap">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="2027학년도 중등 임용 정보·컴퓨터 전공 A·B 가채점. 답안은 서버로 보내지 않고 브라우저에서 채점합니다.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="rubric | 임용 가채점">
+  <meta property="og:description" content="2027학년도 중등 임용 정보·컴퓨터 전공 A·B 가채점. 답안은 서버로 보내지 않고 브라우저에서 채점합니다.">
+  <meta property="og:url" content="https://plming.github.io/rubric/">
+  <meta property="og:image" content="https://plming.github.io/rubric/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>rubric | 2027학년도 정보·컴퓨터 임용 가채점</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
 </head>
 
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div class="topbar-inner">
-      <div class="site-heading">
-        <h1>rubric</h1>
-        <span>2027학년도 정보·컴퓨터 임용 채점</span>
-      </div>
-      <nav aria-label="시험 자료와 채점 도구" class="topbar-links">
-        <a class="tool-jump" href="#grading-tools">채점으로</a>
-        <a id="problem-link" target="_blank" rel="noopener noreferrer">공식 문제지 ↗</a>
+      <h1>
+        <svg class="logo" viewBox="0 0 2841 900" role="img" aria-label="rubric">
+          <path d="M8 870V281H145V337Q163 307 198 285Q234 263 281 263Q327 263 356 274V405Q321 394 282 394Q218 394 184 444Q151 494 151 578V870ZM406 654V281H550V638Q550 766 637 766Q690 766 720 720Q750 673 750 609V281H892V870H755V809H753Q737 840 698 864Q660 888 606 888Q572 888 540 878Q509 868 477 844Q445 821 426 772Q406 723 406 654ZM1024 870V39H1165V334Q1223 263 1308 263Q1416 263 1488 346Q1559 429 1559 575Q1559 657 1536 720Q1513 783 1476 818Q1438 854 1396 871Q1354 888 1310 888Q1261 888 1220 862Q1180 837 1162 803V870ZM1164 575Q1164 664 1198 715Q1231 766 1288 766Q1342 766 1377 718Q1412 669 1412 575Q1412 487 1379 436Q1346 385 1288 385Q1229 385 1196 438Q1164 490 1164 575ZM1652 870V281H1789V337Q1807 307 1842 285Q1878 263 1925 263Q1971 263 2000 274V405Q1965 394 1926 394Q1862 394 1828 444Q1795 494 1795 578V870ZM2064 870V281H2207V870ZM2312 576Q2312 432 2389 348Q2466 263 2587 263Q2678 263 2739 318Q2800 374 2815 444L2694 477Q2683 440 2656 412Q2629 385 2589 385Q2526 385 2492 440Q2459 494 2459 576Q2459 667 2496 716Q2533 766 2589 766Q2633 766 2665 736Q2697 705 2708 666L2829 700Q2811 774 2744 831Q2677 888 2587 888Q2465 888 2388 803Q2312 718 2312 576Z" />
+          <circle cx="2135" cy="112" r="104" />
+        </svg>
+      </h1>
+      <nav aria-label="시험 자료" class="topbar-links">
+        <a id="problem-link" target="_blank" rel="noopener noreferrer">문제지</a>
+        <a id="answer-sheet-link" target="_blank" rel="noopener noreferrer">답안지 견본</a>
       </nav>
     </div>
-  </div>
+  </header>
   <main id="main">
+    <div class="intro">
+      <h2>2027학년도 정보·컴퓨터 임용 가채점</h2>
+      <p>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+        답안을 서버로 보내지 않고 채점합니다.
+      </p>
+    </div>
     <div class="workspace">
-      <section class="answer-area" aria-labelledby="sheet-title">
+      <section class="answer-area" aria-label="답안지">
         <div class="answer-top">
-          <h2 id="sheet-title">답안지</h2>
-          <div class="answer-tools">
-            <a id="answer-sheet-link" target="_blank" rel="noopener noreferrer">답안지 견본 ↗</a>
-            <p id="draft-status"></p>
-          </div>
+          <nav id="sections" class="sections" aria-label="전공 선택"></nav>
+          <p id="draft-status"></p>
         </div>
-        <nav id="sections" class="sections" aria-label="전공 선택"></nav>
         <div id="sheets"></div>
       </section>
       <aside id="grading-tools" class="sidebar" aria-label="채점">
-        <section class="card result-card" aria-labelledby="grade-title">
-          <div class="grading-heading">
-            <h2 id="grade-title">채점</h2>
-            <a id="answer-jump" class="answer-jump" href="#sheet-title">↑ 답안지로</a>
-          </div>
-          <p id="model-status" class="status" role="status">WebGPU 지원을 확인하는 중입니다.</p>
+        <section class="scorecard" aria-label="점수">
+          <div id="totals"></div>
+          <p class="notice">비공식 가답안으로 채점하므로 실제 점수와 다를 수 있습니다.</p>
+        </section>
+        <section class="grading-actions" aria-label="채점 실행">
           <progress id="download-progress" max="100" hidden aria-label="모델 준비 진행률"></progress>
-          <dl id="totals" class="totals"></dl>
           <p id="run-status" class="status" role="status"></p>
+          <p id="model-status" class="status" role="status">AI 채점을 쓸 수 있는지 확인하는 중입니다.</p>
           <div class="run-actions">
+            <p id="dock-score" class="dock-score" aria-hidden="true"></p>
             <button id="grade" class="primary" type="button" aria-describedby="grade-hint" disabled>채점 시작</button>
             <button id="prepare" type="button" hidden>AI 채점 준비 · 약 204 MB</button>
             <button id="cancel" type="button" hidden>취소</button>
@@ -55,7 +69,6 @@
       </aside>
     </div>
   </main>
-  <a id="mobile-grade-jump" class="mobile-grade-jump" href="#grading-tools">채점 보기 ↓</a>
   <script type="module" src="/src/main.ts"></script>
 </body>
 
