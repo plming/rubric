@@ -62,6 +62,11 @@ function restoreGrades() {
   grades = new Map()
   try {
     grades = restoreResults(localStorage, 'default', rubric, answers)
+    // 비교 규칙이 바뀌면 이전에 저장한 직접 비교 점수도 새 규칙을 따른다.
+    for (const id of grades.keys()) {
+      const format = objectiveFormat(id)
+      if (format && answers[id]?.trim()) grades.set(id, gradeObjective(format, rubric.get(id)!, answers[id]))
+    }
   } catch {
     draftStatus.textContent = '저장된 채점 결과를 불러올 수 없습니다.'
   }

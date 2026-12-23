@@ -102,6 +102,60 @@ test('objective grading never credits screenshot placeholders or unmatched posit
   assert.deepEqual(matchExactParts('A-6', '㉠ 관찰 평가가 아님, ㉡ 자기 평가, ㉡ 관찰 평가'), [])
 })
 
+test('objective grading accepts common ways of writing a correct answer', () => {
+  const rubric = loadDefaultRubric()
+  const cases = {
+    'A-1': [
+      [2, '㉠은 스마트폰, ㉡은 게임', '㉠: 스마트폰\n㉡: 게임', '스마트폰 게임', '㉠ 스마트폰, 게임', 'ㄱ. 스마트폰 ㄴ. 게임',
+        '1) 스마트폰 2) 게임', '㉡ 게임입니다. ㉠ 스마트폰입니다.', '대상 기기: 스마트폰, 대상 활동: 게임', '㉠ 스마트폰(smartphone) ㉡ 게임'],
+      [1, '스마트폰, 도박', '㉡ 게임', '㉠ 스마트폰, 태블릿 ㉡ 게임', '㉠ 스마트폰이 아니다 ㉡ 게임'],
+      [0, '게임, 스마트폰', '게임 스마트폰', '㉠ 게임 ㉡ 스마트폰'],
+    ],
+    'A-4': [
+      [2, 'R3, 4', 'R3, 4번', 'R3, 총 4개', '최초 규칙: R3, 규칙 수: 4', '규칙 R3, 4개', 'r3 네 개', '1) R3 2) 4개', '1. R3\n2. 4',
+        'R3 → R5 → R1 → R2, 4개', 'R3이며 총 4개이다.'],
+      [1, 'R3, 5개', 'R1, 4개', 'R3 또는 R1, 4개', '3, 4', 'R3, 14', 'R3이 아니다, 4', 'R3'],
+      [0, 'R1, 3개', 'R13, 5', 'R1, R3, 5개'],
+    ],
+    'B-1': [
+      [2, '순서도(flowchart), 언플러그드 컴퓨팅', '순서도 언플러그드 컴퓨팅', '㉠은 순서도이고 ㉡은 언플러그드 컴퓨팅이다.', '㉠ 순서도/흐름도 ㉡ 언플러그드컴퓨팅'],
+      [1, '㉠ 순서도(의사코드) ㉡ 언플러그드 컴퓨팅', '㉠ 순서도, 흐름도'],
+      [0, '언플러그드 컴퓨팅 순서도'],
+    ],
+    'B-2': [
+      [2, '㉠ 1 ㉡ 0 ㉢ 1 ㉣ 1\nOR 게이트(A, C)', '1 0 1 1 A와 C의 OR 게이트', '1 0 1 1 A+C', '1,0,1,1/A v C', '1011 AVC',
+        '㉠은 1, ㉡은 0, ㉢은 1, ㉣은 1, F = A OR C', '㉠, ㉡, ㉢, ㉣ = 1, 0, 1, 1\nA와 C를 OR 게이트에 연결',
+        '1 0 1 1 (B∨C)∧(¬B∨C)=C이므로 F=A∨C', '1 0 1 1 A, C를 입력으로 하는 2입력 OR 게이트'],
+      [1, '1011 OR 게이트', '1011 A NOR C', '1011 A XOR C', '1011 B OR C', '1011 A OR B OR C', "1011 A' + C", 'A OR C', '1011 A ∨ ¬C',
+        '1011 A OR C가 아님', '1011'],
+    ],
+    'B-3': [
+      [4, '㉠ 클래스, Fruits ㉡ 인스턴스, fruits01', '㉠ 클래스 Fruits\n㉡ 인스턴스 fruits01', '클래스, Fruits, 인스턴스, fruits01',
+        '㉠ 클래스, ㉡ 인스턴스, ㉠ Fruits, ㉡ fruits01', '㉠은 클래스이고 식별자는 Fruits이다. ㉡은 인스턴스(객체)이고 식별자는 fruits01이다.',
+        '㉠ 클래스(class): Fruits, ㉡ 인스턴스(instance): fruits01'],
+      [3, '㉠ 클래스, fruits ㉡ 인스턴스, fruits01', '㉠ 클래스가 아니다 Fruits ㉡ 인스턴스 fruits01', '㉠ 클래스 메서드 Fruits ㉡ 인스턴스 fruits01'],
+      [2, '㉠ 인스턴스 Fruits ㉡ 클래스 fruits01', '㉠ 클래스 fruits01 ㉡ 인스턴스 Fruits'],
+    ],
+    'B-5': [
+      [4, '62,301,16384,8', '62번 실린더, 301, 16384번, 8번', 'C-LOOK: 62, SCAN: 301, 인터럽트: 16384, DMA: 8', '62\n301\n2^14\n8',
+        '62 301 16,384 8', '1) 62 2) 301 3) 16384 4) 8', '62, 114+187=301, 16384, 8',
+        'DMA 인터럽트 8회, 인터럽트 구동 입출력 16,384회, SCAN 301, C-LOOK 62', '62, 301, 16384(인터럽트), 8(DMA)'],
+      [3, '모름, 301, 16384, 8', '62, 301 또는 302, 16384, 8', '62, 301, 16384, 8이 아니다'],
+      [1, 'DMA 8회', '62'],
+      [0, '301, 62, 8, 16384', '162, 3010, 6384, 18'],
+    ],
+  }
+  for (const [id, groups] of Object.entries(cases)) {
+    for (const [expected, ...texts] of groups) {
+      for (const text of texts) {
+        const { score, decisions } = gradeObjective(objectiveFormat(id), rubric.get(id), text)
+        assert.equal(score, expected, `${id} ${text}`)
+        for (const { met, evidence } of decisions) assert.ok(!met || (evidence && text.includes(evidence)), text)
+      }
+    }
+  }
+})
+
 test('consonant and symbol answers reach the model and can earn credit', async () => {
   for (const answer of ['ㅇㄹ', '+−', '∧']) {
     const item = {
