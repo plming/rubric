@@ -11,7 +11,8 @@ const formats: Partial<Record<QuestionId, AnswerFormat>> = {
   'A-4': readRules,
   'B-1': answer => readTerms(answer, [
     ['순서도', '흐름도', 'flowchart'],
-    ['언플러그드 컴퓨팅', '컴퓨터 과학 언플러그드', 'CS Unplugged', 'Computer Science Unplugged'],
+    ['언플러그드 컴퓨팅', '언플러그드', '언플러그드 활동', '언플러그드 학습', '컴퓨터 과학 언플러그드',
+      'CS Unplugged', 'Computer Science Unplugged'],
   ]),
   'B-2': readTruthTable,
   'B-3': readIdentifiers,
@@ -24,22 +25,25 @@ export function objectiveFormat(id: QuestionId) {
 
 export function matchExactParts(id: QuestionId, answer: string): Decision[] {
   if (id !== 'A-6') return []
-  const parts = answer.trim().split(/[,;\n]\s*|\s+(?=[㉠-㉣])/u)
-  const expected = ['㉠관찰평가', '㉡자기평가', '㉢채점자내신뢰도']
-  return expected.flatMap((value, index) => {
-    const matchingParts = parts.filter(part => part.trimStart().startsWith(value[0]))
-    const part = matchingParts[0]?.trim()
-    if (matchingParts.length !== 1 || !part || part.replace(/[:.\s]+/gu, '') !== value) return []
-    return [{ criterion: index + 1, met: true, evidence: part, reason: '해당 위치의 용어가 기준과 일치합니다.' }]
+  const segments = labeledSegments(circleLabels(normalizeInput(answer))) ?? []
+  // 문제지의 빈칸 뒤에 '평가'가 이미 있으므로 앞말만 쓴 답안도 같은 용어로 본다.
+  return [['관찰 평가', '관찰'], ['자기 평가', '자기'], ['채점자 내 신뢰도']].flatMap((accepted, index) => {
+    const value = segments[index] ?? ''
+    if (!matchesTerm(value, accepted)) return []
+    return [{ criterion: index + 1, met: true, evidence: quote(answer, value), reason: '해당 위치의 용어가 기준과 일치합니다.' }]
   })
+}
+
+/** 저장한 결과를 복원할 때 인용이 답안 원문에 있는지 확인하므로 원문에 있는 문자열만 쓴다. */
+function quote(answer: string, value: string) {
+  return answer.includes(value) ? value : answer.trim()
 }
 
 export function gradeObjective(format: AnswerFormat, item: RubricItem, answer: string): Grade {
   const decisions = format(normalizeInput(answer)).map(({ met, value }, index): Decision => ({
     criterion: index + 1,
     met,
-    // 저장한 결과를 복원할 때 인용이 답안 원문에 있는지 확인한다.
-    evidence: !met ? '' : answer.includes(value) ? value : answer.trim(),
+    evidence: met ? quote(answer, value) : '',
     reason: met ? '이 위치의 응답이 채점 기준과 일치합니다.'
       : value ? '이 위치의 응답이 채점 기준과 일치하지 않습니다.' : '이 위치에서 응답을 찾지 못했습니다.',
   }))
@@ -57,18 +61,29 @@ function normalizeInput(answer: string) {
 const compact = (value: string) => value.replace(/\s+/gu, '').toLowerCase()
 const ending = /(?:입니다|이다|이고|이며|임|[.,;])$/u
 
-/** ㄱ. 1) 처럼 쓴 위치 표시를 문제지의 ㉠㉡ 기호로 바꾼다. */
+/** 일반 키보드로 쓴 ㄱ, (ㄴ), ㄷ: 같은 표시를 문제지의 ㉠~㉣ 기호로 바꾼다. */
+function circleJamo(text: string) {
+  return text.replace(/\(\s*([ㄱㄴㄷㄹ])\s*\)|(?<![ㄱ-ㅣ])([ㄱㄴㄷㄹ])(?![ㄱ-ㅣ])/gu,
+    (_, inner, outer) => '㉠㉡㉢㉣'['ㄱㄴㄷㄹ'.indexOf(inner ?? outer)])
+}
+
+/** 용어를 쓰는 문항에서는 1) 나. b: 같은 순서 표시도 위치 기호로 읽는다. */
 function circleLabels(text: string) {
-  return text.replace(/(^|[\s,;])(?:\(([12ㄱㄴ])\)|([12ㄱㄴ])[).:])\s*/gu,
-    (_, before, inner, outer) => `${before}${'1ㄱ'.includes(inner ?? outer) ? '㉠' : '㉡'} `)
+  const orders = ['1가aA', '2나bB', '3다cC', '4라dD']
+  const circle = (before: string, mark: string) =>
+    `${before}${'㉠㉡㉢㉣'[orders.findIndex(marks => marks.includes(mark))]} `
+  const marked = circleJamo(text).replace(/(^|[\s,;])(?:\(([1-4가나다라a-d])\)|([1-4가나다라a-d])[).:])\s*/giu,
+    (_, before, inner, outer) => circle(before, inner ?? outer))
+  return /^1\s.*[\s,;]2\s/su.test(marked)
+    ? marked.replace(/(^|[\s,;])([12])\s+/gu, (_, before, mark) => circle(before, mark)) : marked
 }
 
 /** 기호별로 뒤따르는 응답을 모은다. ㉠만 쓴 답안은 기호 없이 순서대로 쓴 답안으로 본다. */
 function labeledSegments(text: string): string[] | undefined {
   const segments: string[] = []
-  for (const [, label, content] of text.matchAll(/([㉠㉡])([^㉠㉡]*)/gu)) {
-    const index = '㉠㉡'.indexOf(label)
-    const value = content.replace(/^\s*(?:[은는](?=\s)|[:.)=→-])\s*/u, '').trim()
+  for (const [, label, content] of text.matchAll(/([㉠-㉣])([^㉠-㉣]*)/gu)) {
+    const index = '㉠㉡㉢㉣'.indexOf(label)
+    const value = content.replace(/^\s*(?:[은는](?=\s)|[:.)=→>-]+)\s*/u, '').trim()
     segments[index] = segments[index] ? `${segments[index]}, ${value}` : value
   }
   return segments[1] === undefined ? undefined : segments
@@ -81,7 +96,7 @@ function matchesTerm(value: string, accepted: string[]): boolean {
     while (ending.test(term)) candidates.push(term = term.replace(ending, '').trim())
     return candidates.some(candidate => accepted.some(option => compact(option) === compact(candidate)))
   }
-  const text = value.replace(/^.*:/su, '').trim().replace(/^\((.*)\)$/su, '$1')
+  const text = value.replace(/['"`‘’“”]/gu, '').replace(/^.*:/su, '').trim().replace(/^\((.*)\)$/su, '$1')
   // 순서도(flowchart)처럼 외국어나 동의어를 덧붙인 표기를 인정한다.
   const notes = [...text.matchAll(/\(([^()]*)\)/gu)].map(match => match[1])
   if (notes.some(note => /[가-힣]/u.test(note) && !isAccepted(note))) return false
@@ -114,7 +129,7 @@ function readIdentifiers(answer: string): Reading[] {
   const split = (segment: string) => {
     const terms: string[] = []
     const names: string[] = []
-    for (const raw of segment.split(/[\s,;:/()=.'"`㉠㉡]+/u)) {
+    for (const raw of segment.split(/[\s,;:/()=.'"`‘’“”→>㉠-㉣-]+/u)) {
       const token = raw.replace(/(?<=.)(?:입니다|이다|이고|이며|임|은|는|이|가|을|를|과|와)$/u, '')
       if (!token || /^(?:용어|식별자|이름|은|는)$/u.test(token)) continue
       const term = { class: '클래스', instance: '인스턴스' }[token.toLowerCase()] ?? token
@@ -201,13 +216,14 @@ function positionalCounts(text: string): string[] {
 }
 
 function readTruthTable(answer: string): Reading[] {
-  const text = answer
+  const text = circleJamo(answer.replace(/ㄱㄴㄷㄹ/gu, ''))
+    .replace(/(^|[\s,;])\(?([1-4])\)/gu, (_, before, mark) => `${before}${'㉠㉡㉢㉣'[Number(mark) - 1]}`)
     .replace(/㉠[\s,]*㉡[\s,]*㉢[\s,]*㉣|㉠\s*[~-]\s*㉣/gu, '')
     .replace(/^(?:\s|[:=은는]|진리표|출력값?)+/u, '')
   const bits: string[] = []
   let expression = ''
   if (/[㉠-㉣]/u.test(text)) {
-    expression = text.replace(/([㉠-㉣])\s*(?:[은는]|[:.)=])?\s*([^\s,;㉠-㉣]*)[\s,;]*/gu, (_, label, value) => {
+    expression = text.replace(/([㉠-㉣])\s*(?:[은는]|[:.)=→>-]+)?\s*([01](?!\d)|[^\s,;㉠-㉣]*)[\s,;]*/gu, (_, label, value) => {
       bits['㉠㉡㉢㉣'.indexOf(label)] ??= value.replace(ending, '')
       return ' '
     })
@@ -236,7 +252,7 @@ function isOrOfAC(expression: string) {
   const text = expression.toUpperCase().replace(/([ABC])\s*V\s*(?=[ABC](?![A-Z]))/gu, '$1∨')
   const word = (names: string) => new RegExp(`(?<![A-Z])(?:${names})(?![A-Z])`, 'u')
   if (word('AND|NAND|NOR|XOR|XNOR|NOT').test(text) || /[∧·&*⊕¬~!'’]|논리곱|부정|배타|아[니닌님]/u.test(text)) return false
-  if (!word('OR').test(text) && !/∨|\+|\|\||논리합/u.test(text)) return false
+  if (!word('OR').test(text) && !/∨|\+|\||논리합/u.test(text)) return false
   const inputs = new Set([...text.matchAll(/(?<![A-Z])[A-EG-Z](?![A-Z])/gu)].map(match => match[0]))
   return inputs.size === 2 && inputs.has('A') && inputs.has('C')
 }
