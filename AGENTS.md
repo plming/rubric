@@ -2,9 +2,6 @@
 
 ## 실행과 검증
 
-- Node.js 22.12 이상에서 `npm ci`로 잠금 파일의 의존성을 설치한다.
-- `npm run dev`로 개발 화면을 열고 `npm run typecheck`와 `npm test`를 실행한다.
-- `npm run build`가 생성한 `dist/`를 HTTPS 정적 호스팅에 올릴 수 있다. 로컬에서 빌드를 확인할 때는 `npm run preview`를 사용한다.
 - AI 가채점에는 HTTPS 또는 localhost의 WebGPU 지원 브라우저가 필요하다. WebLLM이 LFM2.5-350M의 모델 가중치가 캐시에 모두 남아 있다고 확인하면 자동으로 불러온다. 가중치가 없으면 **모델 다운로드 (약 204 MB)** 버튼을 표시한다.
 
 ## 코드 위치와 변경 기준
