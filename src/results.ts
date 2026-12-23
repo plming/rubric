@@ -5,7 +5,6 @@ import { isRecord, type RubricItem } from './rubric.ts'
 
 const key = `self-grading:${exam.year}:${exam.subject}:results:v1`
 type Rubric = Map<QuestionId, RubricItem>
-type Bucket = 'default' | 'custom'
 
 function signature(rubric: Rubric): string {
   return JSON.stringify([...rubric.entries()].sort(([left], [right]) => left.localeCompare(right)))
@@ -16,8 +15,8 @@ function readBuckets(storage: Storage): Record<string, unknown> {
   return isRecord(data) ? data : {}
 }
 
-export function restoreResults(storage: Storage, bucket: Bucket, rubric: Rubric, answers: Answers) {
-  const entry = readBuckets(storage)[bucket]
+export function restoreResults(storage: Storage, rubric: Rubric, answers: Answers) {
+  const entry = readBuckets(storage).default
   const restored = new Map<QuestionId, Grade>()
   if (!isRecord(entry) || signature(rubric) !== entry.rubric || !isRecord(entry.items)) return restored
   for (const [id, item] of rubric) {
@@ -41,10 +40,10 @@ export function restoreResults(storage: Storage, bucket: Bucket, rubric: Rubric,
   return restored
 }
 
-export function saveResults(storage: Storage, bucket: Bucket, rubric: Rubric, answers: Answers,
+export function saveResults(storage: Storage, rubric: Rubric, answers: Answers,
   grades: Map<QuestionId, Grade>) {
   const stored = readBuckets(storage)
-  stored[bucket] = {
+  stored.default = {
     rubric: signature(rubric),
     items: Object.fromEntries([...grades].map(([id, grade]) => [
       id, { answer: answers[id] ?? '', decisions: grade.decisions },

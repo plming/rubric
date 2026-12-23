@@ -63,16 +63,3 @@ export function readRubric(json: string): Map<QuestionId, RubricItem> {
   if (missing.length) throw new Error(`누락된 문항이 있습니다. ${missing.map(q => q.id).join(', ')}`)
   return items
 }
-
-export function rubricTemplate() {
-  return {
-    version: 1,
-    items: questions.map(({ section, number, points }) => ({
-      section,
-      number,
-      question: '',
-      referenceAnswer: '',
-      criteria: [{ description: '', points }],
-    })),
-  }
-}

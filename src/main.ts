@@ -61,7 +61,7 @@ get<HTMLAnchorElement>('answer-sheet-link').href = exam.answerSheetUrl
 function restoreGrades() {
   grades = new Map()
   try {
-    grades = restoreResults(localStorage, 'default', rubric, answers)
+    grades = restoreResults(localStorage, rubric, answers)
   } catch {
     draftStatus.textContent = '저장된 채점 결과를 불러올 수 없습니다.'
   }
@@ -70,7 +70,7 @@ function restoreGrades() {
 
 function persistGrades() {
   try {
-    saveResults(localStorage, 'default', rubric, answers, grades)
+    saveResults(localStorage, rubric, answers, grades)
     resultsDirty = false
   } catch {
     draftStatus.textContent = '채점 결과를 저장할 수 없습니다.'
