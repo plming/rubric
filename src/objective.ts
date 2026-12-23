@@ -1,6 +1,6 @@
-import type { QuestionId } from './exam.ts'
+import type { Question } from './domain.ts'
+import type { QuestionId } from './draft.ts'
 import type { Decision, Grade } from './model.ts'
-import type { RubricItem } from './rubric.ts'
 
 type AnswerFormat = {
   labels: string
@@ -59,7 +59,7 @@ export function matchExactParts(id: QuestionId, answer: string): Decision[] {
   })
 }
 
-export function gradeObjective(format: AnswerFormat, item: RubricItem, answer: string): Grade {
+export function gradeObjective(format: AnswerFormat, question: Question, answer: string): Grade {
   const text = answer.trim()
   const table = format.input === 'truth-table'
     ? text.match(/^([01])[\s,;]*([01])[\s,;]*([01])[\s,;]*([01])(?:[\s,;]+(.*))?$/su)
@@ -99,7 +99,7 @@ export function gradeObjective(format: AnswerFormat, item: RubricItem, answer: s
     }
   })
   const score = decisions.reduce((total, decision, index) =>
-    total + (decision.met ? item.criteria[index].points : 0), 0)
+    total + (decision.met ? question.rubric[index].points : 0), 0)
   return { score, decisions }
 }
 

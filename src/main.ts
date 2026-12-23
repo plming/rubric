@@ -1,7 +1,8 @@
 import './style.css'
-import { exam, questions, sections, type QuestionId, type Section } from './exam.ts'
-import { readDraft, saveDraft, type Answers } from './draft.ts'
-import { loadDefaultRubric } from './default-rubric.ts'
+import { answerSheets, answerSheetUrl, problemUrl, sections, type Section } from './answer-sheet.ts'
+import type { Question } from './domain.ts'
+import { questionId, readDraft, saveDraft, type Answers, type QuestionId } from './draft.ts'
+import { exam } from './exam.ts'
 import { gradeCriterion, scoreDecisions, UnverifiedEvidenceError, type Decision, type Grade, type GradingModel } from './model.ts'
 import { isModelCached, ModelWorkerError, prepareModel } from './webllm.ts'
 import { gradeObjective, matchExactParts, objectiveFormat } from './objective.ts'
@@ -29,11 +30,11 @@ const gradeHint = get('grade-hint')
 const draftStatus = get('draft-status')
 const progress = get<HTMLProgressElement>('download-progress')
 const answerJump = get<HTMLAnchorElement>('answer-jump')
-const positionKey = `self-grading:${exam.year}:${exam.subject}:position`
+const positionKey = `self-grading:${exam.schoolYear}:${exam.subject}:position`
 let activeSection: Section = 'A'
 let lastPosition = ''
 let answers: Answers = {}
-const rubric = loadDefaultRubric()
+const { questions } = exam
 let model: GradingModel | undefined
 let canPrepare = false
 let cachedModel = false
@@ -55,13 +56,13 @@ try {
   draftStatus.textContent = '저장된 답안을 불러올 수 없습니다.'
 }
 
-get<HTMLAnchorElement>('problem-link').href = exam.problemUrl
-get<HTMLAnchorElement>('answer-sheet-link').href = exam.answerSheetUrl
+get<HTMLAnchorElement>('problem-link').href = problemUrl
+get<HTMLAnchorElement>('answer-sheet-link').href = answerSheetUrl
 
 function restoreGrades() {
   grades = new Map()
   try {
-    grades = restoreResults(localStorage, rubric, answers)
+    grades = restoreResults(localStorage, questions, answers)
   } catch {
     draftStatus.textContent = '저장된 채점 결과를 불러올 수 없습니다.'
   }
@@ -70,7 +71,7 @@ function restoreGrades() {
 
 function persistGrades() {
   try {
-    saveResults(localStorage, rubric, answers, grades)
+    saveResults(localStorage, questions, answers, grades)
     resultsDirty = false
   } catch {
     draftStatus.textContent = '채점 결과를 저장할 수 없습니다.'
@@ -90,8 +91,8 @@ async function allowDecode(signal: AbortSignal) {
   signal.throwIfAborted()
 }
 
-function isComplete(id: QuestionId) {
-  return grades.get(id)?.decisions.length === rubric.get(id)?.criteria.length
+function isComplete(question: Question) {
+  return grades.get(questionId(question))?.decisions.length === question.rubric.length
 }
 
 function showSection(section: Section) {
@@ -146,13 +147,13 @@ function buildSheets() {
       sheet.tabIndex = -1
       const heading = element('h3', '')
       heading.append(
-        element('span', `${exam.year}학년도 중등학교교사 임용후보자 선정경쟁시험`),
+        element('span', `${exam.schoolYear}학년도 중등학교교사 임용후보자 선정경쟁시험`),
         element('strong', '제1차 시험 답안지'),
       )
       heading.id = `heading-${section}-${page}`
       sheet.setAttribute('aria-labelledby', heading.id)
       const title = element('header', '', 'paper-title')
-      title.append(element('span', `${exam.sections[section].period}교시`, 'paper-period'), heading)
+      title.append(element('span', `${answerSheets[section].period}교시`, 'paper-period'), heading)
       const meta = element('div', '', 'paper-meta')
       const subject = element('div', '', 'paper-field')
       subject.append(element('span', '응시 과목'), element('strong', exam.subject))
@@ -172,8 +173,11 @@ function buildSheets() {
       meta.append(subject, booklet, pageNav)
       sheet.append(title, meta)
       const grid = element('div', '', 'answer-grid')
-      for (const question of questions.filter(q => q.section === section && q.page === page)) {
-        const { id, number, points, kind } = question
+      const { shortCount, firstPageCount } = answerSheets[section]
+      for (const question of questions.filter(q => q.paper === section && (q.number <= firstPageCount ? 1 : 2) === page)) {
+        const { number, points } = question
+        const id = questionId(question)
+        const kind = number <= shortCount ? 'short' : 'written'
         const row = element('div', '', `answer-row ${kind}`)
         const label = element('label', '', 'number')
         label.htmlFor = `answer-${id}`
@@ -232,9 +236,9 @@ function render() {
   const busy = Boolean(operation)
   const canGrade = (id: QuestionId) =>
     !busy && (Boolean(model) || canGradeWithoutModel(id))
-  const entered = questions.filter(({ id }) => answers[id]?.trim())
-  const pending = questions.filter(({ id }) => !isComplete(id))
-  const available = pending.filter(({ id }) => canGrade(id))
+  const entered = questions.filter(question => answers[questionId(question)]?.trim())
+  const pending = questions.filter(question => !isComplete(question))
+  const available = pending.filter(question => canGrade(questionId(question)))
   gradeButton.disabled = available.length === 0
   const needsModel = !model && canPrepare && pending.length > 0 && available.length === 0 && !busy
   gradeButton.hidden = needsModel
@@ -245,8 +249,8 @@ function render() {
       ? `AI 채점이 필요한 문항 ${pending.length - available.length}개`
       : !started ? '공란은 0점으로 채점합니다.' : ''
   for (const section of sections) {
-    const count = entered.filter(question => question.section === section).length
-    const label = `${count}/${exam.sections[section].count} 작성`
+    const count = entered.filter(question => question.paper === section).length
+    const label = `${count}/${questions.filter(question => question.paper === section).length} 작성`
     get(`section-${section}`).querySelector('.section-count')!.textContent = label
     get(`section-${section}`).setAttribute('aria-description', label)
   }
@@ -258,17 +262,17 @@ function render() {
 
   const totals = get('totals')
   totals.replaceChildren()
-  const scoredSections = sections.filter(section => questions.some(q => q.section === section && grades.has(q.id)))
+  const scoredSections = sections.filter(section => questions.some(q => q.paper === section && grades.has(questionId(q))))
   for (const section of ['all', ...(scoredSections.length > 1 ? scoredSections : [])] as const) {
-    const items = questions.filter(q => section === 'all' || q.section === section)
+    const items = questions.filter(q => section === 'all' || q.paper === section)
     let scoredPoints = 0
     let score = 0
-    for (const { id } of items) {
-      const grade = grades.get(id)
+    for (const question of items) {
+      const grade = grades.get(questionId(question))
       if (!grade) continue
       score += grade.score
       for (const decision of grade.decisions) {
-        scoredPoints += rubric.get(id)!.criteria[decision.criterion - 1].points
+        scoredPoints += question.rubric[decision.criterion - 1].points
       }
     }
     if (scoredPoints) {
@@ -281,23 +285,24 @@ function render() {
   }
   if (started) {
     const remaining = pending
-    const pendingPoints = remaining.reduce((sum, { id }) => {
-      const decided = grades.get(id)?.decisions ?? []
-      return sum + rubric.get(id)!.criteria.reduce((subtotal, criterion, index) =>
+    const pendingPoints = remaining.reduce((sum, question) => {
+      const decided = grades.get(questionId(question))?.decisions ?? []
+      return sum + question.rubric.reduce((subtotal, criterion, index) =>
         subtotal + (decided.some(decision => decision.criterion === index + 1) ? 0 : criterion.points), 0)
     }, 0)
-    const blanks = questions.filter(({ id }) => !answers[id]?.trim()).length
+    const blanks = questions.filter(question => !answers[questionId(question)]?.trim()).length
     const row = totalRow('채점이 남은 문항', `${remaining.length}문항 · ${format.format(pendingPoints)}점`)
     if (remaining.length) {
       const link = element('a', row.lastElementChild!.textContent ?? '')
-      link.href = `#answer-${remaining[0].id}`
+      link.href = `#answer-${questionId(remaining[0])}`
       link.setAttribute('aria-label', `${link.textContent} · 첫 문항으로 이동`)
       row.lastElementChild!.replaceChildren(link)
     }
     totals.append(row, totalRow('미작성 문항', `${blanks}문항`))
   }
 
-  for (const { id } of questions) {
+  for (const question of questions) {
+    const id = questionId(question)
     const field = fields.get(id)!
     const { input, result } = field
     input.readOnly = busy
@@ -321,41 +326,38 @@ function render() {
     if (!started) continue
     if (grade) {
       if (blank) {
-        const points = rubric.get(id)!.criteria.reduce((sum, criterion) => sum + criterion.points, 0)
-        result.append(element('span', `0 / ${format.format(points)}점 · 미작성`))
+        result.append(element('span', `0 / ${format.format(question.points)}점 · 미작성`))
         continue
       }
       const details = element('details', '', 'graded-details')
       details.open = wasOpen
-      const item = rubric.get(id)!
-      const checked = grade.decisions.reduce((sum, decision) => sum + item.criteria[decision.criterion - 1].points, 0)
+      const checked = grade.decisions.reduce((sum, decision) => sum + question.rubric[decision.criterion - 1].points, 0)
       details.append(element('summary', `${format.format(grade.score)} / ${format.format(checked)}점 · 채점 근거`))
       const list = element('ul')
       for (const decision of grade.decisions) {
         const evidence = decision.evidence ? ` · 답안 인용 “${decision.evidence}”` : ''
         const verdict = `${decision.met ? '정답' : '오답'}${decision.source === 'manual' ? ' (직접 확인)' : ''}`
-        list.append(element('li', `기준 ${decision.criterion} · ${item.criteria[decision.criterion - 1].description} · ${verdict} · ${decision.reason}${evidence}`))
+        list.append(element('li', `기준 ${decision.criterion} · ${question.rubric[decision.criterion - 1].requirement} · ${verdict} · ${decision.reason}${evidence}`))
       }
       details.append(list)
       result.append(details)
     }
-    if (answers[id]?.trim() && !isComplete(id)) {
-      const item = rubric.get(id)!
-      const pending = item.criteria.length - (grade?.decisions.length ?? 0)
+    if (answers[id]?.trim() && !isComplete(question)) {
+      const pending = question.rubric.length - (grade?.decisions.length ?? 0)
       result.append(element('span', failure ?? `채점할 기준 ${pending}개`))
       const retry = element('button', '이 문항 채점', 'text-button')
       retry.type = 'button'
       retry.disabled = !canGrade(id)
-      retry.addEventListener('click', () => void gradeItems([id]))
+      retry.addEventListener('click', () => void gradeQuestions([question]))
       result.append(retry)
       if (!(objectiveFormat(id))) {
         const review = element('details', '', 'review-details')
         review.open = reviewWasOpen
         review.append(element('summary', '남은 기준 직접 채점'))
-        for (const [index, criterion] of item.criteria.entries()) {
+        for (const [index, criterion] of question.rubric.entries()) {
           if (grade?.decisions.some(choice => choice.criterion === index + 1)) continue
           const entry = element('div', '', 'criterion-review')
-          entry.append(element('p', `기준 ${index + 1} · ${criterion.description} (${format.format(criterion.points)}점)`))
+          entry.append(element('p', `기준 ${index + 1} · ${criterion.requirement} (${format.format(criterion.points)}점)`))
           for (const met of [true, false]) {
             const button = element('button', met ? '정답' : '오답')
             button.type = 'button'
@@ -368,9 +370,9 @@ function render() {
               const decision: Decision = {
                 criterion: index + 1, met, source: 'manual', evidence: '', reason: '작성자가 기준과 답안을 비교했습니다.',
               }
-              grades.set(id, scoreDecisions(item, [...decisions, decision].sort((a, b) => a.criterion - b.criterion)))
-              if (isComplete(id)) failures.delete(id)
-              if (questions.every(({ id }) => isComplete(id))) {
+              grades.set(id, scoreDecisions(question, [...decisions, decision].sort((a, b) => a.criterion - b.criterion)))
+              if (isComplete(question)) failures.delete(id)
+              if (questions.every(isComplete)) {
                 runStatus.textContent = '채점을 완료했습니다.'
               }
               persistGrades()
@@ -417,50 +419,50 @@ async function checkModel() {
   if (cachedModel) await loadModel()
 }
 
-async function gradeItems(ids: QuestionId[]) {
+async function gradeQuestions(selected: Question[]) {
   const loadedModel = model
-  const targets = ids.filter(id => loadedModel || canGradeWithoutModel(id))
+  const targets = selected.filter(question => loadedModel || canGradeWithoutModel(questionId(question)))
   if (operation || !targets.length) return
   const controller = new AbortController()
   operation = controller
-  if (targets.some(id => !canGradeWithoutModel(id))) {
+  if (targets.some(question => !canGradeWithoutModel(questionId(question)))) {
     // Let a reader start moving the page before submitting the first GPU prefill.
     scrollQuietAt = Math.max(scrollQuietAt, performance.now() + 600)
   }
   started = true
   render()
   try {
-    for (const [index, id] of targets.entries()) {
+    for (const [index, question] of targets.entries()) {
       if (controller.signal.aborted) break
-      const item = rubric.get(id)!
-      runStatus.textContent = `전공 ${item.section} ${item.number}번 채점 중 · ${index + 1}/${targets.length}`
+      const id = questionId(question)
+      runStatus.textContent = `전공 ${question.paper} ${question.number}번 채점 중 · ${index + 1}/${targets.length}`
       try {
         const format = objectiveFormat(id)
         const answer = answers[id] ?? ''
         failures.delete(id)
         if (!answer.trim()) {
-          grades.set(id, scoreDecisions(item, item.criteria.map((_, index) => ({
+          grades.set(id, scoreDecisions(question, question.rubric.map((_, index) => ({
             criterion: index + 1, met: false, evidence: '', reason: '답안을 작성하지 않았습니다.',
           }))))
           resultsDirty = true
         } else if (format) {
-          grades.set(id, gradeObjective(format, item, answer))
+          grades.set(id, gradeObjective(format, question, answer))
           resultsDirty = true
         } else if (loadedModel) {
           const known = new Map(grades.get(id)?.decisions.map(decision => [decision.criterion, decision]))
           for (const decision of matchExactParts(id, answer)) known.set(decision.criterion, decision)
           if (known.size) {
-            grades.set(id, scoreDecisions(item, [...known.values()].sort((a, b) => a.criterion - b.criterion)))
+            grades.set(id, scoreDecisions(question, [...known.values()].sort((a, b) => a.criterion - b.criterion)))
             resultsDirty = true
           }
-          for (let criterion = 1; criterion <= item.criteria.length; criterion++) {
+          for (let criterion = 1; criterion <= question.rubric.length; criterion++) {
             if (known.has(criterion)) continue
             controller.signal.throwIfAborted()
-            runStatus.textContent = `전공 ${item.section} ${item.number}번 · 기준 ${criterion}/${item.criteria.length} 채점 중`
+            runStatus.textContent = `전공 ${question.paper} ${question.number}번 · 기준 ${criterion}/${question.rubric.length} 채점 중`
             try {
-              const decision = await gradeCriterion(loadedModel, item, criterion, answer, controller.signal, false)
+              const decision = await gradeCriterion(loadedModel, question, criterion, answer, controller.signal)
               known.set(criterion, decision)
-              grades.set(id, scoreDecisions(item, [...known.values()].sort((a, b) => a.criterion - b.criterion)))
+              grades.set(id, scoreDecisions(question, [...known.values()].sort((a, b) => a.criterion - b.criterion)))
               resultsDirty = true
             } catch (error) {
               if (controller.signal.aborted || error instanceof ModelWorkerError) throw error
@@ -481,7 +483,7 @@ async function gradeItems(ids: QuestionId[]) {
     }
     runStatus.textContent = controller.signal.aborted ? '채점을 중단했습니다.'
       : failures.size ? '채점을 끝내지 못한 문항을 확인해 주세요.'
-    : !model && ids.some(id => !isComplete(id)) ? '직접 비교할 수 있는 문항을 채점했습니다.'
+    : !model && selected.some(question => !isComplete(question)) ? '직접 비교할 수 있는 문항을 채점했습니다.'
           : '채점을 완료했습니다.'
   } finally {
     if (resultsDirty) persistGrades()
@@ -522,8 +524,7 @@ async function loadModel() {
 prepareButton.addEventListener('click', () => void loadModel())
 
 gradeButton.addEventListener('click', () => {
-  const ids = questions.filter(({ id }) => !isComplete(id)).map(({ id }) => id)
-  void gradeItems(ids)
+  void gradeQuestions(questions.filter(question => !isComplete(question)))
 })
 cancelButton.addEventListener('click', () => operation?.abort())
 for (const name of ['wheel', 'touchmove', 'scroll']) {

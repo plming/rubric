@@ -1,0 +1,250 @@
+{
+  "schoolYear": 2027,
+  "subject": "정보·컴퓨터",
+  "questions": [
+    {
+      "paper": "A",
+      "number": 1,
+      "points": 2,
+      "rubric": [
+        { "requirement": "㉠ 스마트폰", "points": 1 },
+        { "requirement": "㉡ 게임", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 2,
+      "points": 2,
+      "rubric": [
+        { "requirement": "전위: + - / A B C * + D E F", "points": 1 },
+        { "requirement": "후위: A B / C - D E + F * +", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 3,
+      "points": 2,
+      "rubric": [
+        { "requirement": "R1의 SALARY 전 행을 집계하는 SELECT SUM(SALARY) FROM R1과 동등한 SQL", "points": 1 },
+        { "requirement": "실행 결과 13500", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 4,
+      "points": 2,
+      "rubric": [
+        { "requirement": "최초 규칙 R3", "points": 1 },
+        { "requirement": "적용된 규칙 총 4개", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 5,
+      "points": 4,
+      "rubric": [
+        { "requirement": "㉠ 강화학습", "points": 1 },
+        { "requirement": "환경과 상호작용하며 행동 결과의 보상 또는 벌점을 바탕으로 누적 보상을 높이는 방향으로 학습한다고 설명", "points": 1 },
+        { "requirement": "㉡ 군집 또는 군집화(클러스터링)", "points": 1 },
+        { "requirement": "㉢ 정답 레이블 없이 장르·템포·음향 특성이 비슷한 곡을 같은 집단으로 묶는 과정을 설명", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 6,
+      "points": 4,
+      "rubric": [
+        { "requirement": "㉠ 관찰 평가", "points": 1 },
+        { "requirement": "㉡ 자기 평가", "points": 1 },
+        { "requirement": "㉢ 채점자 내 신뢰도", "points": 1 },
+        { "requirement": "㉣ 서로 다른 채점자가 같은 수행이나 답안을 평가할 때 결과가 일치하는 정도를 설명", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 7,
+      "points": 4,
+      "rubric": [
+        { "requirement": "재전송 순서 D1 → D2 → D3", "points": 1 },
+        { "requirement": "N의 최솟값 3", "points": 1 },
+        { "requirement": "순서 번호 최소 4개", "points": 1 },
+        { "requirement": "손실 패킷 이후 정상 전송된 패킷도 다시 보내므로 Selective-Repeat보다 재전송이나 대역폭 낭비가 늘어난다고 설명", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 8,
+      "points": 4,
+      "rubric": [
+        { "requirement": "방식 Z는 시분할 시스템", "points": 1 },
+        { "requirement": "더 빨리 완료하는 것은 방식 Y", "points": 1 },
+        { "requirement": "㉠ 시작 시각 10초", "points": 1 },
+        { "requirement": "㉡ 시작 시각 12초", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 9,
+      "points": 4,
+      "rubric": [
+        { "requirement": "Set은 3비트", "points": 1 },
+        { "requirement": "Offset은 1비트", "points": 1 },
+        { "requirement": "태그 6·집합 2·오프셋 0을 구해 블록 9162를 선택하는 과정", "points": 1 },
+        { "requirement": "조회한 데이터는 16진수 91", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 10,
+      "points": 4,
+      "rubric": [
+        { "requirement": "ⓐ len(s) - 1 또는 유효한 2-gram 시작 인덱스 범위를 주는 동등식", "points": 1 },
+        { "requirement": "ⓑ s[i] + s[i + 1] 또는 s[i:i+2] 등 두 연속 문자를 만드는 동등식", "points": 1 },
+        { "requirement": "㉠ len(u) == 0, not u 등 두 집합이 모두 공집합임을 검사하는 조건", "points": 1 },
+        { "requirement": "㉡ len(i) / len(u)와 동등한 계산", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 11,
+      "points": 4,
+      "rubric": [
+        { "requirement": "count 2의 pivot은 50", "points": 1 },
+        { "requirement": "count 4의 pivot은 15", "points": 1 },
+        { "requirement": "㉠ list[i] > pivot 또는 pivot < list[i]", "points": 1 },
+        { "requirement": "㉡ list, j + 1, right", "points": 1 }
+      ]
+    },
+    {
+      "paper": "A",
+      "number": 12,
+      "points": 4,
+      "rubric": [
+        { "requirement": "최소 완료 기간 13일", "points": 1 },
+        { "requirement": "임계 경로 A → C → E → G", "points": 1 },
+        { "requirement": "B의 여유 시간 2일", "points": 1 },
+        { "requirement": "D가 이틀 늦으면 최소 완료 기간 14일", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 1,
+      "points": 2,
+      "rubric": [
+        { "requirement": "㉠ 순서도(흐름도, flowchart)", "points": 1 },
+        { "requirement": "㉡ 언플러그드 컴퓨팅(컴퓨터 과학 언플러그드)", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 2,
+      "points": 2,
+      "rubric": [
+        { "requirement": "㉠(A,B,C=0,0,1) 출력 1", "points": 0.25 },
+        { "requirement": "㉡(0,1,0) 출력 0", "points": 0.25 },
+        { "requirement": "㉢(0,1,1) 출력 1", "points": 0.25 },
+        { "requirement": "㉣(1,0,0) 출력 1", "points": 0.25 },
+        { "requirement": "A와 C를 2입력 OR에 연결해 F를 얻음. A OR C, A ∨ C, 또는 불 대수 표기 A + C 인정", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 3,
+      "points": 4,
+      "rubric": [
+        { "requirement": "㉠ 용어 클래스", "points": 1 },
+        { "requirement": "㉡ 용어 인스턴스", "points": 1 },
+        { "requirement": "㉠ 식별자 Fruits(대소문자 일치)", "points": 1 },
+        { "requirement": "㉡ 식별자 fruits01(대소문자와 숫자 일치)", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 4,
+      "points": 4,
+      "rubric": [
+        { "requirement": "전개 순서 ⓒ → ⓑ → ⓐ → ⓓ 또는 이에 대응하는 활동을 올바른 순서로 나열", "points": 1 },
+        { "requirement": "㉡ 학습 과정은 주의(주의 집중 또는 주의 획득)", "points": 1 },
+        { "requirement": "㉣ 교수 활동은 파지와 전이 증진", "points": 1 },
+        { "requirement": "관심 분야가 다른 구성원이 관점·지식·강점을 공유해 해결책을 넓히거나 상호 보완하는 등 이질 모둠의 구체적 장점 하나", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 5,
+      "points": 4,
+      "rubric": [
+        { "requirement": "C-LOOK 마지막 요청은 62번 실린더", "points": 1 },
+        { "requirement": "SCAN 총 헤드 이동 거리 301", "points": 1 },
+        { "requirement": "인터럽트 구동 입출력 16384회", "points": 1 },
+        { "requirement": "DMA 8회", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 6,
+      "points": 4,
+      "rubric": [
+        { "requirement": "변경된 FAT 항목 (11, 1)과 (1, -1)을 모두 제시", "points": 1 },
+        { "requirement": "drill.txt의 내부 단편화 972바이트", "points": 1 },
+        { "requirement": "code.txt에서 오프셋 2500이 저장된 블록 번호 12", "points": 1 },
+        { "requirement": "블록 내부 오프셋 452", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 7,
+      "points": 4,
+      "rubric": [
+        { "requirement": "㉠ NRZ-I는 +, -", "points": 1 },
+        { "requirement": "㉡ 맨체스터는 (-,+), (-,+)", "points": 1 },
+        { "requirement": "㉢ 차분 맨체스터는 (-,+), (+,-)", "points": 1 },
+        { "requirement": "매 비트 중간 전이로 수신측 클록 복원이나 자기 동기화가 가능함을 설명. 균형된 극성으로 직류 성분을 줄인다는 타당한 장점도 인정", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 8,
+      "points": 4,
+      "rubric": [
+        { "requirement": "집단 X의 재현율 80/(80+20) = 0.8 또는 80%", "points": 1 },
+        { "requirement": "집단 Y의 재현율 4/(4+6) = 0.4 또는 40%", "points": 1 },
+        { "requirement": "Y의 훈련 표본이나 양성 사례가 X보다 적어서 Y 특성 학습이 부족할 수 있다고 설명", "points": 1 },
+        { "requirement": "집단 Y의 훈련 데이터, 특히 양성 사례를 추가 수집하거나 오버샘플링·증강하는 등 Y 쪽 학습 자료 보완 방안을 설명", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 9,
+      "points": 4,
+      "rubric": [
+        { "requirement": "P(1), P(-1)의 순서대로 T, T", "points": 1 },
+        { "requirement": "양의 정수 정의역에서 전칭 명제는 T", "points": 1 },
+        { "requirement": "정수 정의역에서 전칭 명제는 F", "points": 1 },
+        { "requirement": "x=-2를 반례로 들어 제곱이 0이므로 엄격한 부등식이 거짓이라고 설명", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 10,
+      "points": 4,
+      "rubric": [
+        { "requirement": "가장 넓은 참조범위의 변수 이름 n", "points": 1 },
+        { "requirement": "sub.c에서 함수 바깥에 정의한 n을 main.c가 extern으로 선언하여 두 번역 단위에서 참조한다고 설명", "points": 1 },
+        { "requirement": "add2 내부의 s는 ㉡, main.c의 파일 범위 int s 선언", "points": 1 },
+        { "requirement": "출력 순서 8 6", "points": 1 }
+      ]
+    },
+    {
+      "paper": "B",
+      "number": 11,
+      "points": 4,
+      "rubric": [
+        { "requirement": "가장 긴 코드에 (㉠, 1010), 월요일을 포함", "points": 1 },
+        { "requirement": "가장 긴 코드에 (㉣, 1011), 목요일을 포함", "points": 1 },
+        { "requirement": "가장 짧은 코드에 (㉢, 01), 수요일을 포함", "points": 1 },
+        { "requirement": "가장 짧은 코드에 (㉤, 11), 금요일을 포함", "points": 1 }
+      ]
+    }
+  ]
+}

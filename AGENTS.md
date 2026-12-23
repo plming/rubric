@@ -8,17 +8,18 @@
 
 | 변경 내용 | 코드 위치 |
 | --- | --- |
-| 시행 연도, 과목명, 교시, 문항·페이지 구성, 공식 문제지 링크 | `src/exam.ts` |
+| 도메인 타입과 점수 계산 | `src/domain.ts` |
+| 시행 학년도, 과목명, 문항과 배점, 부분점수 기준 | `src/exams/*.json` |
+| 시험 데이터 불러오기와 배점 합계 검사 | `src/exam.ts` |
+| 교시, 답안지 쪽 구성, 공식 문제지 링크 | `src/answer-sheet.ts` |
 | 답안지, 입력 상태, 채점 실행·취소·재시도와 합계 | `index.html`, `src/main.ts`, `src/style.css` |
-| 번들 채점 기준 검증 | `src/rubric.ts` |
-| 번들 기본 가답안과 부분점수 기준 | `src/default-rubric.ts` |
 | 한국어 채점 프롬프트, 응답 검증, 문항 점수 계산 | `src/model.ts` |
 | 기본 기준의 기입형 답안 위치와 논리식 직접 비교 | `src/objective.ts` |
 | WebLLM 모델 준비와 워커 실행 | `src/webllm.ts`, `src/model.worker.ts` |
 | 브라우저 답안과 채점 결과 저장 | `src/draft.ts`, `src/results.ts` |
 
-- 다음 학년도나 과목을 지원할 때는 먼저 공식 문제지와 답안지에서 쪽 구분과 배점을 확인한다. 숫자는 `exam.ts`의 시험 구성에 반영하고, 양식 생성과 합계가 같은 문항 데이터를 사용하는지 검증한다. HTML의 제목과 설명도 함께 갱신한다.
-- 번들 채점 기준 v1은 `version`과 `items`를 가진다. 문항마다 `section`, `number`, `referenceAnswer`, `criteria`를 작성한다. 문제 본문은 선택 필드 `question`에 넣을 수 있다. 기준에는 `description`과 양수 `points`가 필요하며 합계는 해당 문항 배점과 같다. 정답과 기준 설명을 모두 작성한다. 부분점수는 개별 기준으로 나눈다.
+- 다음 학년도나 과목을 지원할 때는 먼저 공식 문제지와 답안지에서 쪽 구분과 배점을 확인한다. 배점은 `src/exams/`의 시험별 JSON 파일에, 쪽 구분은 `answer-sheet.ts`에 반영하고, 양식 생성과 합계가 같은 문항 데이터를 사용하는지 검증한다. HTML의 제목과 설명도 함께 갱신한다.
+- 문항의 `rubric`에는 부분점수를 하나씩 나눠 적고, 합계를 문항 배점과 같게 한다.
 - 기본 기준은 평가원 공개 문제지를 직접 풀이해 만든 비공식 가답안이다. 새 학년도 기준을 작성할 때 표·그림·밑줄의 위치 표기를 원본과 대조하고, 기준 배점이 문항 배점과 같은지 검증한다. [2027 전공 A 문제지](https://cdn.kice.re.kr/27middle-im/27middle-im_22_2a.pdf), [2027 전공 B 문제지](https://cdn.kice.re.kr/27middle-im/27middle-im_22_3b.pdf)
 - 저장 형식을 바꿀 때는 버전을 검토하고, 기존 저장 답안이 계속 읽히거나 처리 방법이 명확히 표시되는지 확인한다. 저장 키에는 연도, 과목, 형식 버전이 들어간다. 현재 답안과 기준이 저장 당시와 일치할 때 판정 결과를 복원한다. 가채점은 번들 기준을 사용하며, 이전에 업로드한 사용자 기준의 점수는 불러오지 않는다.
 - WebLLM의 `LFM2.5-350M-q4f32_1-MLC` 모델을 워커에 한 번 로드하고, 문항마다 대화 상태를 초기화한다. 변경 시 잠금 파일의 WebLLM 버전에서 모델과 실행 파일이 등록되어 있는지 확인한다. 이 모델은 WebGPU의 `shader-f16` 없이 실행된다. 답안과 기준은 브라우저에서 처리하며 외부 채점 API 연동이나 런타임 서버 의존성을 추가하지 않는다. [WebLLM 워커 문서](https://webllm.mlc.ai/docs/user/advanced_usage.html), [MLC 모델 카드](https://huggingface.co/mlc-ai/LFM2.5-350M-q4f32_1-MLC)

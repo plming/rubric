@@ -1,4 +1,5 @@
-import { isRecord, type RubricItem } from './rubric.ts'
+import type { Question } from './domain.ts'
+import { isRecord } from './is-record.ts'
 import type { ChatCompletionRequestNonStreaming } from '@mlc-ai/web-llm'
 
 export type GradingModel = {
@@ -26,9 +27,9 @@ export type Decision = { criterion: number; met: boolean; evidence: string; reas
 export type Grade = { score: number; decisions: Decision[] }
 export class UnverifiedEvidenceError extends Error {}
 
-export function scoreDecisions(item: RubricItem, decisions: Decision[]): Grade {
+export function scoreDecisions(question: Question, decisions: Decision[]): Grade {
   return { decisions, score: decisions.reduce((sum, decision) =>
-    sum + (decision.met ? item.criteria[decision.criterion - 1].points : 0), 0) }
+    sum + (decision.met ? question.rubric[decision.criterion - 1].points : 0), 0) }
 }
 
 export function readDecision(raw: string, criterion: number, answer: string): Decision {
@@ -49,13 +50,11 @@ export function readDecision(raw: string, criterion: number, answer: string): De
   }
 }
 
-export async function gradeCriterion(model: GradingModel, item: RubricItem, criterion: number,
-  answer: string, signal: AbortSignal, useReference: boolean) {
+export async function gradeCriterion(model: GradingModel, question: Question, criterion: number,
+  answer: string, signal: AbortSignal) {
   signal.throwIfAborted()
   const input = JSON.stringify({
-    문제: item.question,
-    가답안: useReference ? item.referenceAnswer : undefined,
-    채점_기준: item.criteria[criterion - 1].description,
+    채점_기준: question.rubric[criterion - 1].requirement,
     작성_답안: answer,
   })
   const raw = await model.complete({
