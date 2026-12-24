@@ -14,7 +14,7 @@
 | 교시, 답안지 쪽 구성 | `src/answer-sheet.ts` |
 | 답안지, 입력 상태, 채점 실행·취소·재시도와 합계 | `index.html`, `src/main.ts`, `src/style.css` |
 | 채점 표시(동그라미·세모·빗금) | `src/marks.ts` |
-| 앱 아이콘과 공유 이미지 | `public/` |
+| 로고, 앱 아이콘, 공유 이미지 | `public/` |
 | 한국어 채점 프롬프트, 응답 검증, 문항 점수 계산 | `src/model.ts` |
 | 기본 기준의 기입형 답안 위치와 논리식 직접 비교 | `src/objective.ts` |
 | WebLLM 모델 준비와 워커 실행 | `src/webllm.ts`, `src/model.worker.ts` |

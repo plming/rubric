@@ -70,8 +70,7 @@ button.primary:not(:disabled):hover { background: #b51d16; }
 .topbar-inner, main { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
 .topbar-inner { min-height: 3.75rem; display: flex; align-items: center; }
 .topbar h1 { line-height: 0; }
-.logo { height: 1.7rem; width: auto; fill: var(--ink); }
-.logo circle { fill: var(--pen); }
+.logo { height: 2rem; width: auto; }
 
 .intro { padding-block: 1.75rem 1.25rem; }
 .intro h2 { font-size: clamp(1.35rem, 3.4vw, 1.9rem); line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; }
