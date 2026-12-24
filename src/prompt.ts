@@ -1,9 +1,12 @@
 import type { Question } from './domain.ts'
 
 export type Prompt = {
-  /** 답안에서 이 기준에 해당하는 부분을 찾을 때 쓰는 항목 이름 */
+  /** 답안지에서 이 답을 가리키는 이름. 답안을 자를 때 쓴다. */
   label: string
-  examples: { role: 'user' | 'assistant'; content: string }[]
+  /** 정답. 답안을 자를 때 쓴다. */
+  answer: string
+  /** 여러 부분점수가 함께 쓰는 지시문 */
+  instruction: string
   /** {text} 자리에 답안을 넣는다. */
   question: string
 }

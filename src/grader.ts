@@ -1,8 +1,7 @@
 import { modelId, modelOptions } from './model-files.ts'
-import type { Prompt } from './prompt.ts'
 
 export type GradingRequest =
-  | { kind: 'text'; examples: Prompt['examples']; question: string }
+  | { kind: 'text'; instruction: string; question: string }
   | { kind: 'drawing'; image: ImageData; promptVectors: Float32Array; question: string }
 
 export type WorkerRequest = { type: 'load' } | { type: 'grade'; request: GradingRequest }

@@ -19,9 +19,13 @@ export async function gradeCriterion(grader: Grader, question: Question, criteri
     return { criterion, met, evidence: '', reason: met ? '그림이 기준과 일치한다고 판정했습니다.' : '그림이 기준과 다르다고 판정했습니다.' }
   }
   const prompts = await loadPrompts(question)
-  const part = splitAnswer(text, prompts.map(prompt => prompt.label))[criterion - 1]
+  const prompt = prompts[criterion - 1]
+  // 그림으로 답한 부분점수의 답은 글에서 찾지 않는다.
+  const written = prompts.filter((_, index) => !(drawing && question.rubric[index].isDrawing))
+  const parts = splitAnswer(text, written)
+  const part = parts ? parts[written.indexOf(prompt)] : text
   if (!part) return { criterion, met: false, evidence: '', reason: '이 기준에 해당하는 답을 찾지 못했습니다.' }
-  const { examples, question: ask } = prompts[criterion - 1]
-  const met = await grader.grade({ kind: 'text', examples, question: ask.replace('{text}', () => part) })
+  const { instruction } = prompt
+  const met = await grader.grade({ kind: 'text', instruction, question: prompt.question.replace('{text}', () => part) })
   return { criterion, met, evidence: part, reason: met ? '기준과 일치한다고 판정했습니다.' : '기준과 다르다고 판정했습니다.' }
 }
