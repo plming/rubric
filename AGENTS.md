@@ -11,7 +11,7 @@
 | 도메인 타입과 점수 계산 | `src/domain.ts` |
 | 시행 학년도, 과목명, 문항과 배점, 부분점수 기준 | `src/exams/*.json` |
 | 시험 데이터 불러오기와 배점 합계 검사 | `src/exam.ts` |
-| 교시, 답안지 쪽 구성, 공식 문제지 링크 | `src/answer-sheet.ts` |
+| 교시, 답안지 쪽 구성 | `src/answer-sheet.ts` |
 | 답안지, 입력 상태, 채점 실행·취소·재시도와 합계 | `index.html`, `src/main.ts`, `src/style.css` |
 | 채점 표시(동그라미·세모·빗금) | `src/marks.ts` |
 | 앱 아이콘과 공유 이미지 | `public/` |

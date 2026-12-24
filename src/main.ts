@@ -1,6 +1,6 @@
 import './fonts.css'
 import './style.css'
-import { answerSheets, answerSheetUrl, problemUrl, sections, type Section } from './answer-sheet.ts'
+import { answerSheets, sections, type Section } from './answer-sheet.ts'
 import type { Question } from './domain.ts'
 import { questionId, readDraft, saveDraft, type Answers, type QuestionId } from './draft.ts'
 import { exam } from './exam.ts'
@@ -59,9 +59,6 @@ try {
 } catch {
   draftStatus.textContent = '저장된 답안을 불러올 수 없습니다.'
 }
-
-get<HTMLAnchorElement>('problem-link').href = problemUrl
-get<HTMLAnchorElement>('answer-sheet-link').href = answerSheetUrl
 
 function restoreGrades() {
   grades = new Map()
@@ -245,6 +242,15 @@ function createBubble(question: Question) {
   return bubble
 }
 
+function createEarnedScore(score: number, points: number, blank: boolean) {
+  const earned = element('span', '', 'earned')
+  earned.setAttribute('role', 'img')
+  earned.setAttribute('aria-label', `${points}점 중 ${format.format(score)}점`)
+  if (!blank) earned.append(createMark(markForScore(score, points)))
+  earned.append(element('strong', format.format(score)))
+  return earned
+}
+
 function createScore(label: string, items: Question[], className: string) {
   const graded = items.filter(question => grades.has(questionId(question)))
   const score = graded.reduce((sum, question) => sum + grades.get(questionId(question))!.score, 0)
@@ -329,7 +335,7 @@ function render() {
     input.readOnly = busy
     const grade = grades.get(id)
     const blank = !answers[id]?.trim()
-    result.hidden = !started || (blank && !grade)
+    result.hidden = !started || blank
     const failure = failures.get(id)
     const rendered = JSON.stringify([started, grade, failure, Boolean(answers[id]?.trim())])
     if (field.rendered === rendered) {
@@ -343,14 +349,10 @@ function render() {
     field.rendered = rendered
     const reviewWasOpen = result.querySelector<HTMLDetailsElement>('.review-details')?.open ?? false
     result.replaceChildren()
-    label.querySelector('.mark')?.remove()
+    label.querySelector('.earned')?.remove()
     if (!started) continue
-    if (!blank && grade && isComplete(question)) label.append(createMark(markForScore(grade.score, question.points)))
-    if (grade) {
-      const score = element('p', '', 'item-score')
-      score.append(element('strong', format.format(grade.score)), ` / ${format.format(question.points)}점${blank ? ' · 미작성' : ''}`)
-      result.append(score)
-      if (blank) continue
+    if (grade && isComplete(question)) label.append(createEarnedScore(grade.score, question.points, blank))
+    if (grade && !blank) {
       const list = element('ul', '', 'rubric')
       for (const decision of grade.decisions) {
         const criterion = question.rubric[decision.criterion - 1]
