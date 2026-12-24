@@ -6,6 +6,8 @@
     "allowImportingTsExtensions": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "strict": true,
+    "skipLibCheck": true,
+    "types": ["@webgpu/types", "vite/client"],
     "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true

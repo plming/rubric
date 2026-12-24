@@ -14,12 +14,18 @@ export type Question = {
 export type Criterion = {
   requirement: string
   points: number
+  /** 시험지가 그림으로 답하라고 한 기준 */
+  isDrawing?: boolean
 }
+
+/** 펜을 댄 순간부터 뗄 때까지 지나간 점. 좌표는 그림 칸의 너비를 1로 본 값이다. */
+export type Stroke = [x: number, y: number][]
 
 export type Answer = {
   paper: 'A' | 'B'
   number: number
   text: string
+  drawing?: Stroke[]
   /** Question.rubric과 순서와 길이가 같다. 없으면 채점 전이다. */
   gradingResults?: CriterionGradingResult[]
 }

@@ -140,11 +140,8 @@
       "number": 2,
       "points": 2,
       "rubric": [
-        { "requirement": "㉠(A,B,C=0,0,1) 출력 1", "points": 0.25 },
-        { "requirement": "㉡(0,1,0) 출력 0", "points": 0.25 },
-        { "requirement": "㉢(0,1,1) 출력 1", "points": 0.25 },
-        { "requirement": "㉣(1,0,0) 출력 1", "points": 0.25 },
-        { "requirement": "A와 C를 2입력 OR에 연결해 F를 얻음. A OR C, A ∨ C, 또는 불 대수 표기 A + C 인정", "points": 1 }
+        { "requirement": "㉠~㉣에 들어갈 값이 순서대로 1, 0, 1, 1", "points": 1 },
+        { "requirement": "A와 C를 입력으로 받는 OR 게이트 그림", "points": 1, "isDrawing": true }
       ]
     },
     {

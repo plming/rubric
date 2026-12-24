@@ -15,10 +15,11 @@
     "@fontsource/gothic-a1": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/nanum-pen-script": "^5.3.1",
+    "@webgpu/types": "^0.1.74",
     "typescript": "~5.9.3",
     "vite": "^8.0.0"
   },
   "dependencies": {
-    "@mlc-ai/web-llm": "0.2.89"
+    "@huggingface/transformers": "4.3.2"
   }
 }
