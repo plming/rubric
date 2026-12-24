@@ -33,7 +33,7 @@
     "label": "실행 결과",
     "answer": "13500",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 실행 결과\nCorrect answer: 13500\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 실행 결과\nCorrect answer: 13500\nGrading note: 값이 13500이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 13500이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-4-1": {
     "label": "최초 규칙",
@@ -45,7 +45,7 @@
     "label": "적용된 규칙 수",
     "answer": "4개",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 적용된 규칙 수\nCorrect answer: 4개\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 적용된 규칙 수\nCorrect answer: 4개\nGrading note: 값이 4이면 맞다. 4만 써도 맞다. 식이나 문장으로 써도 된다. 값이 4이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-5-1": {
     "label": "㉠",
@@ -57,31 +57,31 @@
     "label": "㉠ 설명",
     "answer": "환경과 상호작용하며 행동의 보상 또는 벌점으로 누적 보상을 높이는 방향으로 학습한다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄱ 설명\nCorrect answer: 환경과 상호작용하며 행동의 보상 또는 벌점으로 누적 보상을 높이는 방향으로 학습한다\nGrading note: 행동의 결과로 받는 보상(벌점)으로 학습한다는 내용이 있어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄱ 설명\nCorrect answer: 환경과 상호작용하며 행동의 보상 또는 벌점으로 누적 보상을 높이는 방향으로 학습한다 / 행동에 대한 보상이나 벌점으로 학습한다\nGrading note: 행동의 결과로 받는 보상(벌점)으로 학습한다는 내용이 있어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-5-3": {
     "label": "㉡",
     "answer": "군집화",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄴ\nCorrect answer: 군집화 / 군집 / 클러스터링\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄴ\nCorrect answer: 군집화 / 군집 / 클러스터링\nGrading note: 군집화 또는 군집 또는 클러스터링 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-5-4": {
     "label": "㉢ 설명",
     "answer": "장르·템포·음향 특성이 비슷한 곡을 같은 집단으로 묶는다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄷ 설명\nCorrect answer: 장르·템포·음향 특성이 비슷한 곡을 같은 집단으로 묶는다\nGrading note: 비슷한 음악끼리 묶는다는 내용이어야 한다. 정답을 붙이거나 값을 예측하면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄷ 설명\nCorrect answer: 장르·템포·음향 특성이 비슷한 곡을 같은 집단으로 묶는다 / 정답 레이블 없이 비슷한 곡끼리 묶는다\nGrading note: 정답 없이 비슷한 음악끼리 묶는다는 내용이어야 한다. 정답(레이블)을 붙여 학습하거나 값을 예측하면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-6-1": {
     "label": "㉠",
     "answer": "관찰 평가",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄱ\nCorrect answer: 관찰 평가 / 관찰\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄱ\nCorrect answer: 관찰 평가 / 관찰\nGrading note: 관찰 평가 또는 관찰 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-6-2": {
     "label": "㉡",
     "answer": "자기 평가",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄴ\nCorrect answer: 자기 평가 / 자기\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄴ\nCorrect answer: 자기 평가 / 자기\nGrading note: 자기 평가 또는 자기 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-6-3": {
     "label": "㉢",
@@ -93,7 +93,7 @@
     "label": "㉣ 설명",
     "answer": "서로 다른 채점자가 같은 답안을 평가할 때 결과가 일치하는 정도",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄹ 설명\nCorrect answer: 서로 다른 채점자가 같은 답안을 평가할 때 결과가 일치하는 정도\nGrading note: 여러 채점자 사이에서 점수가 일치한다는 내용이어야 한다. 한 채점자의 일관성이나 문항의 일관성은 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄹ 설명\nCorrect answer: 서로 다른 채점자가 같은 답안을 평가할 때 결과가 일치하는 정도 / 채점자가 달라도 점수가 일치하는 정도\nGrading note: 서로 다른 채점자들의 점수가 일치한다는 내용이어야 한다. 채점자 한 명, 문항, 시험 횟수에 관한 내용은 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-7-1": {
     "label": "재전송 순서",
@@ -105,25 +105,25 @@
     "label": "N의 최솟값",
     "answer": "3",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: N의 최솟값\nCorrect answer: 3\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: N의 최솟값\nCorrect answer: 3\nGrading note: 값이 3이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 3이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-7-3": {
     "label": "순서 번호 개수",
     "answer": "4개",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 순서 번호 개수\nCorrect answer: 4개\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 순서 번호 개수\nCorrect answer: 4개\nGrading note: 값이 4이면 맞다. 4만 써도 맞다. 식이나 문장으로 써도 된다. 값이 4이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-7-4": {
     "label": "단점 설명",
     "answer": "손실 패킷 이후 정상 전송된 패킷도 다시 보내 재전송이나 대역폭 낭비가 늘어난다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 단점 설명\nCorrect answer: 손실 패킷 이후 정상 전송된 패킷도 다시 보내 재전송이나 대역폭 낭비가 늘어난다\nGrading note: 잘 받은 패킷이나 손실된 뒤의 패킷까지 다시 보낸다는 내용이 있어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 단점 설명\nCorrect answer: 손실 패킷 이후 정상 전송된 패킷도 다시 보내 재전송이나 대역폭 낭비가 늘어난다 / 정상 수신한 패킷까지 재전송하여 대역폭이 낭비된다\nGrading note: 잘 받은 패킷이나 손실된 뒤의 패킷까지 다시 보낸다는 내용이 있어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-8-1": {
     "label": "방식 Z",
     "answer": "시분할 시스템",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 방식 Z\nCorrect answer: 시분할 시스템 / 시분할 / time sharing\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 방식 Z\nCorrect answer: 시분할 시스템 / 시분할 / time sharing\nGrading note: 시분할 시스템 또는 시분할 또는 time sharing 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-8-2": {
     "label": "더 빨리 완료하는 방식",
@@ -135,37 +135,37 @@
     "label": "㉠ 시작 시각",
     "answer": "10초",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄱ 시작 시각\nCorrect answer: 10초\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄱ 시작 시각\nCorrect answer: 10초\nGrading note: 값이 10이면 맞다. 10만 써도 맞다. 식이나 문장으로 써도 된다. 값이 10이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-8-4": {
     "label": "㉡ 시작 시각",
     "answer": "12초",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄴ 시작 시각\nCorrect answer: 12초\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄴ 시작 시각\nCorrect answer: 12초\nGrading note: 값이 12이면 맞다. 12만 써도 맞다. 식이나 문장으로 써도 된다. 값이 12이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-9-1": {
     "label": "Set",
     "answer": "3비트",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: Set\nCorrect answer: 3비트\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: Set\nCorrect answer: 3비트\nGrading note: 값이 3이면 맞다. 3만 써도 맞다. 식이나 문장으로 써도 된다. 값이 3이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-9-2": {
     "label": "Offset",
     "answer": "1비트",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: Offset\nCorrect answer: 1비트\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: Offset\nCorrect answer: 1비트\nGrading note: 값이 1이면 맞다. 1만 써도 맞다. 식이나 문장으로 써도 된다. 값이 1이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-9-3": {
     "label": "블록을 찾는 과정",
     "answer": "태그 6·집합 2·오프셋 0을 구해 블록 9162를 선택한다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 블록을 찾는 과정\nCorrect answer: 태그 6·집합 2·오프셋 0을 구해 블록 9162를 선택한다\nGrading note: 태그 6과 셋 2로 블록 9162를 찾아야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 블록을 찾는 과정\nCorrect answer: 태그 6·집합 2·오프셋 0을 구해 블록 9162를 선택한다 / 주소를 태그 6, 셋 2, 오프셋 0으로 나누고 셋 2에서 태그 6인 블록 9162를 찾는다\nGrading note: 태그 6과 셋 2로 블록 9162를 찾아야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-9-4": {
     "label": "데이터",
     "answer": "91",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 데이터\nCorrect answer: 91\nGrading note: 값이 91이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 데이터\nCorrect answer: 91\nGrading note: 값이 91이어야 한다. 값이 91이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 91이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-10-1": {
     "label": "ⓐ",
@@ -177,13 +177,13 @@
     "label": "ⓑ",
     "answer": "s[i]+s[i+1]",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: b\nCorrect answer: s[i]+s[i+1] / s[i:i+2]\nGrading note: s[i]와 바로 다음 문자 s[i+1]을 이은 것이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: b\nCorrect answer: s[i]+s[i+1] / s[i:i+2]\nGrading note: s[i]와 바로 다음 문자 s[i+1]을 이은 것이어야 한다. s[i]+s[i+1] 또는 s[i:i+2] 중 하나를 쓰면 맞다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-10-3": {
     "label": "㉠",
     "answer": "len(u)==0",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄱ\nCorrect answer: len(u)==0 / not u\nGrading note: 합집합 u가 비었는지 검사해야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄱ\nCorrect answer: len(u)==0 / not u\nGrading note: 합집합 u가 비었는지 검사해야 한다. len(u)==0 또는 not u 중 하나를 쓰면 맞다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-10-4": {
     "label": "㉡",
@@ -195,19 +195,19 @@
     "label": "count 2의 pivot",
     "answer": "50",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: count 2의 pivot\nCorrect answer: 50\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: count 2의 pivot\nCorrect answer: 50\nGrading note: 값이 50이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 50이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-11-2": {
     "label": "count 4의 pivot",
     "answer": "15",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: count 4의 pivot\nCorrect answer: 15\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: count 4의 pivot\nCorrect answer: 15\nGrading note: 값이 15이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 15이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-11-3": {
     "label": "㉠",
     "answer": "list[i]>pivot",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄱ\nCorrect answer: list[i]>pivot / pivot<list[i]\nGrading note: list[i]가 pivot보다 큰지 비교해야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄱ\nCorrect answer: list[i]>pivot / pivot<list[i]\nGrading note: list[i]가 pivot보다 큰지 비교해야 한다. list[i]>pivot 또는 pivot<list[i] 중 하나를 쓰면 맞다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-11-4": {
     "label": "㉡",
@@ -219,7 +219,7 @@
     "label": "최소 완료 기간",
     "answer": "13일",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 최소 완료 기간\nCorrect answer: 13일\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 최소 완료 기간\nCorrect answer: 13일\nGrading note: 값이 13이면 맞다. 13만 써도 맞다. 식이나 문장으로 써도 된다. 값이 13이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-12-2": {
     "label": "임계 경로",
@@ -231,25 +231,25 @@
     "label": "B의 여유 시간",
     "answer": "2일",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: B의 여유 시간\nCorrect answer: 2일\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: B의 여유 시간\nCorrect answer: 2일\nGrading note: 값이 2이면 맞다. 2만 써도 맞다. 식이나 문장으로 써도 된다. 값이 2이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "A-12-4": {
     "label": "D가 늦을 때 완료 기간",
     "answer": "14일",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: D가 늦을 때 완료 기간\nCorrect answer: 14일\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: D가 늦을 때 완료 기간\nCorrect answer: 14일\nGrading note: 값이 14이면 맞다. 14만 써도 맞다. 식이나 문장으로 써도 된다. 값이 14이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-1-1": {
     "label": "㉠",
     "answer": "순서도",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄱ\nCorrect answer: 순서도 / 흐름도 / flowchart / 플로차트\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄱ\nCorrect answer: 순서도 / 흐름도 / flowchart / 플로차트\nGrading note: 순서도 또는 흐름도 또는 flowchart 또는 플로차트 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-1-2": {
     "label": "㉡",
     "answer": "언플러그드 컴퓨팅",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄴ\nCorrect answer: 언플러그드 컴퓨팅 / 컴퓨터 과학 언플러그드 / 언플러그드\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄴ\nCorrect answer: 언플러그드 컴퓨팅 / 컴퓨터 과학 언플러그드 / 언플러그드\nGrading note: 언플러그드 컴퓨팅 또는 컴퓨터 과학 언플러그드 또는 언플러그드 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-2-1": {
     "label": "㉠, ㉡, ㉢, ㉣ 출력",
@@ -261,7 +261,7 @@
     "label": "논리 게이트",
     "answer": "A와 C의 OR 게이트",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 논리 게이트\nCorrect answer: A OR C / A와 C의 OR 게이트 / A+C\nGrading note: 입력이 A와 C이고 OR이어야 한다. AND, XOR, B를 쓰면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 논리 게이트\nCorrect answer: A OR C / A와 C의 OR 게이트 / A+C\nGrading note: 입력이 A와 C이고 OR이어야 한다. AND, XOR, B를 쓰면 틀리다. A OR C 또는 A와 C의 OR 게이트 또는 A+C 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-3-1": {
     "label": "㉠ 용어",
@@ -297,7 +297,7 @@
     "label": "㉡ 학습 과정",
     "answer": "주의",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: ㄴ 학습 과정\nCorrect answer: 주의 / 주의 집중 / 주의 획득\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: ㄴ 학습 과정\nCorrect answer: 주의 / 주의 집중 / 주의 획득\nGrading note: 주의 또는 주의 집중 또는 주의 획득 중 하나를 쓰면 맞다. 다른 개념이면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-4-3": {
     "label": "㉣ 교수 활동",
@@ -309,31 +309,31 @@
     "label": "장점 설명",
     "answer": "관심 분야가 다른 구성원이 관점·지식·강점을 공유해 해결책을 넓히거나 상호 보완한다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 장점 설명\nCorrect answer: 관심 분야가 다른 구성원이 관점·지식·강점을 공유해 해결책을 넓히거나 상호 보완한다\nGrading note: 관심 분야나 지식이 서로 달라서 생기는 장점이어야 한다. 비슷해서 좋다거나 편하다는 것은 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 장점 설명\nCorrect answer: 관심 분야가 다른 구성원이 관점·지식·강점을 공유해 해결책을 넓히거나 상호 보완한다 / 서로 다른 관점과 지식으로 다양한 해결책을 낸다 / 서로의 부족한 점을 보완한다\nGrading note: 관심 분야나 지식이 서로 달라서 생기는 장점이어야 한다. 비슷해서 좋다거나 편하다는 것은 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-5-1": {
     "label": "C-LOOK 마지막 요청",
     "answer": "62",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: C-LOOK 마지막 요청\nCorrect answer: 62\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: C-LOOK 마지막 요청\nCorrect answer: 62\nGrading note: 값이 62이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 62이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-5-2": {
     "label": "SCAN 총 헤드 이동 거리",
     "answer": "301",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: SCAN 총 헤드 이동 거리\nCorrect answer: 301\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: SCAN 총 헤드 이동 거리\nCorrect answer: 301\nGrading note: 값이 301이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 301이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-5-3": {
     "label": "인터럽트 구동 입출력",
     "answer": "16384회",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 인터럽트 구동 입출력\nCorrect answer: 16384회\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 인터럽트 구동 입출력\nCorrect answer: 16384회\nGrading note: 값이 16384이면 맞다. 16384만 써도 맞다. 식이나 문장으로 써도 된다. 값이 16384이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-5-4": {
     "label": "DMA",
     "answer": "8회",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: DMA\nCorrect answer: 8회\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: DMA\nCorrect answer: 8회\nGrading note: 값이 8이면 맞다. 8만 써도 맞다. 식이나 문장으로 써도 된다. 값이 8이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-6-1": {
     "label": "변경된 FAT 항목",
@@ -345,19 +345,19 @@
     "label": "내부 단편화",
     "answer": "972바이트",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 내부 단편화\nCorrect answer: 972바이트\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 내부 단편화\nCorrect answer: 972바이트\nGrading note: 값이 972이면 맞다. 972만 써도 맞다. 식이나 문장으로 써도 된다. 값이 972이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-6-3": {
     "label": "블록 번호",
     "answer": "12",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 블록 번호\nCorrect answer: 12\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 블록 번호\nCorrect answer: 12\nGrading note: 값이 12이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 12이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-6-4": {
     "label": "블록 내부 오프셋",
     "answer": "452",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 블록 내부 오프셋\nCorrect answer: 452\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 블록 내부 오프셋\nCorrect answer: 452\nGrading note: 값이 452이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 452이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-7-1": {
     "label": "㉠ NRZ-I",
@@ -381,31 +381,31 @@
     "label": "장점 설명",
     "answer": "매 비트 중간 전이로 수신측 클록 복원이나 자기 동기화가 가능하다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 장점 설명\nCorrect answer: 매 비트 중간 전이로 수신측 클록 복원이나 자기 동기화가 가능하다\nGrading note: 비트 중간의 전이로 동기화나 클록 복원이 된다는 내용, 또는 직류 성분이 없다는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 장점 설명\nCorrect answer: 매 비트 중간 전이로 수신측 클록 복원이나 자기 동기화가 가능하다 / 비트마다 전이가 있어 동기화가 쉽다 / 직류 성분이 없다\nGrading note: 비트 중간의 전이로 동기화나 클록 복원이 된다는 내용, 또는 직류 성분이 없다는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-8-1": {
     "label": "X의 재현율",
     "answer": "0.8",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: X의 재현율\nCorrect answer: 0.8 / 80% / 80/(80+20)\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: X의 재현율\nCorrect answer: 0.8 / 80% / 80/(80+20)\nGrading note: 값이 0.8이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 0.8이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-8-2": {
     "label": "Y의 재현율",
     "answer": "0.4",
     "instruction": "You grade one short exam answer. Compare the student answer with the correct answer.\nReply {\"isCorrect\": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: Y의 재현율\nCorrect answer: 0.4 / 40% / 4/(4+6)\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: Y의 재현율\nCorrect answer: 0.4 / 40% / 4/(4+6)\nGrading note: 값이 0.4이면 맞다. 단위를 빼거나 식이나 문장으로 써도 된다. 값이 0.4이 아니면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-8-3": {
     "label": "원인 설명",
     "answer": "Y의 훈련 표본이나 양성 사례가 X보다 적어서 Y 특성 학습이 부족하다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 원인 설명\nCorrect answer: Y의 훈련 표본이나 양성 사례가 X보다 적어서 Y 특성 학습이 부족하다\nGrading note: 집단 Y의 훈련 데이터가 적다는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 원인 설명\nCorrect answer: Y의 훈련 표본이나 양성 사례가 X보다 적어서 Y 특성 학습이 부족하다 / Y의 데이터가 부족하다\nGrading note: 집단 Y의 훈련 데이터가 적다는 내용이어야 한다. 집단 X가 더 적다고 하면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-8-4": {
     "label": "개선 방안",
     "answer": "집단 Y의 훈련 데이터, 특히 양성 사례를 추가 수집하거나 오버샘플링·증강한다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 개선 방안\nCorrect answer: 집단 Y의 훈련 데이터, 특히 양성 사례를 추가 수집하거나 오버샘플링·증강한다\nGrading note: 집단 Y의 훈련 데이터를 늘린다는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 개선 방안\nCorrect answer: 집단 Y의 훈련 데이터, 특히 양성 사례를 추가 수집하거나 오버샘플링·증강한다 / Y의 데이터를 더 모으거나 늘린다\nGrading note: 집단 Y의 훈련 데이터를 늘린다는 내용이어야 한다. X를 늘리면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-9-1": {
     "label": "P(1), P(-1)",
@@ -429,7 +429,7 @@
     "label": "반례 설명",
     "answer": "x=-2이면 제곱이 0이므로 부등식이 거짓이다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 반례 설명\nCorrect answer: x=-2이면 제곱이 0이므로 부등식이 거짓이다\nGrading note: x=-2일 때 식의 값이 0이라는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 반례 설명\nCorrect answer: x=-2이면 제곱이 0이므로 부등식이 거짓이다 / x=-2일 때 0이 되어 0보다 크지 않다\nGrading note: x=-2를 반례로 들어야 한다. x=-2가 없으면 틀리다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-10-1": {
     "label": "변수 이름",
@@ -441,7 +441,7 @@
     "label": "이유 설명",
     "answer": "sub.c에서 함수 바깥에 정의한 n을 main.c가 extern으로 선언하여 두 번역 단위에서 참조한다",
     "instruction": "You grade one short exam answer. Accepted answers are separated by \" / \".\nReply {\"isCorrect\": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {\"isCorrect\": false}.",
-    "question": "Question: 이유 설명\nCorrect answer: sub.c에서 함수 바깥에 정의한 n을 main.c가 extern으로 선언하여 두 번역 단위에서 참조한다\nGrading note: 함수 밖의 전역 변수 n을 extern으로 두 파일에서 쓴다는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
+    "question": "Question: 이유 설명\nCorrect answer: sub.c에서 함수 바깥에 정의한 n을 main.c가 extern으로 선언하여 두 번역 단위에서 참조한다 / n은 전역 변수이고 extern으로 다른 파일에서도 쓴다\nGrading note: 함수 밖의 전역 변수 n을 extern으로 두 파일에서 쓴다는 내용이어야 한다\nStudent answer: {text}\nDoes the student answer match the correct answer?"
   },
   "B-10-3": {
     "label": "s의 선언",
