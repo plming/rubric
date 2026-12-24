@@ -1,5 +1,3 @@
-import './fonts.css'
-import './style.css'
 import { answerSheets, sections, type Section } from './answer-sheet.ts'
 import type { Question } from './domain.ts'
 import { questionId, readDraft, saveDraft, type Answers, type QuestionId } from './draft.ts'
