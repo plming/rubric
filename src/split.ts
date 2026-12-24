@@ -386,7 +386,8 @@ function removeLabel(piece: string, label: string) {
   for (const pattern of patterns) {
     text = text.replace(new RegExp(`^\\(?${pattern}(?=[\\s:=.)]|$|[은는]\\s|에는|에서)${afterLabel}`, 'iu'), '')
   }
-  return strip(text.replace(/^[가-힣A-Za-z0-9 ]{1,14}:\s+(?=\S)/u, ''), ' ,/;.:\n')
+  text = text.replace(/^[가-힣A-Za-z0-9 ]{1,14}:\s+(?=\S)/u, '')
+  return strip(text, ' ,/;.:\n')
 }
 
 function finishPiece(piece: string, label: string) {
@@ -397,18 +398,64 @@ function finishPiece(piece: string, label: string) {
   const isSign = withoutDash !== original && /^[-+]+$/u.test(joined) && joined.length % 2 === 1
   let text = cleanPiece(removeLabel(isSign ? joinFormula(original) : joined, label))
   if (/^[\s:=,./;()]*$/u.test(text)) text = ''
+  if (label.endsWith(' 설명')) text = text.replace(/^설명\s*:?\s+/u, '')
   // 여러 기호의 값을 한꺼번에 쓰는 항목
   if ((label.match(/[ㄱ-ㅎ]/gu)?.length ?? 0) > 1) text = text.replace(/[ㄱ-ㅎ]\s*[:.=]?\s*/gu, '')
+  if (text.length <= 20) {
+    text = text.replace(/^(?:정답은|답은|정답:|답:)\s+(?=\S)/u, '').replace(/(?<=\S)\s*(?:입니다|이에요|예요|(?<!때문)이다)$/u, '')
+  }
   const pair = /^\(\s*([ㄱ-ㅎa-d])\s*,\s*([^()]*)\)$/u.exec(text)
   return pair && pair[1] === label.match(/[ㄱ-ㅎa-d](?![a-z])/gu)?.at(-1) ? pair[2] : text
 }
 
-/** 정답이 식이나 기호뿐이면 답에서도 띄어쓰기를 없앤다. 부호나 0과 1만 이어지는 정답이면 쉼표도 없앤다. */
+/** 정답이 식이나 기호뿐이면 답에서도 띄어쓰기를 없앤다. 부호나 0과 1만 이어지는 정답이면 쉼표와 괄호도 없앤다. */
 function matchSpacing(piece: string, answer: string) {
   const isAscii = (text: string) => /^[\x00-\x7f]*$/u.test(text)
   if (answer.includes(' ') || !isAscii(answer) || !isAscii(piece) || /[A-Za-z]{2,} [A-Za-z]{2,}/u.test(piece)) return piece
-  if (/^(?:[-+]+|[01]{4,})$/u.test(answer) && /^[-+01, ]+$/u.test(piece)) return piece.replace(/[ ,]/gu, '')
+  if (/^(?:[-+]+|[01]{4,})$/u.test(answer) && /^[-+01, ()]+$/u.test(piece)) return piece.replace(/[ ,()]/gu, '')
   return /^\w(?: \w)+$/u.test(piece) ? piece : piece.replace(/(?<![A-Za-z0-9]) +| +(?![A-Za-z0-9])/gu, '')
+}
+
+/**
+ * 0과 1을 늘어놓는 항목과 다른 항목 하나로 된 답. 맨 앞에 이어지는 0과 1을 한 항목으로 보고, 사이의 기호 이름과 쉼표는 지운다.
+ */
+function splitByBits(text: string, items: Item[]) {
+  if (items.length !== 2 || !/^[01]{4,}$/u.test(items[0].answer) || /^[01]{4,}$/u.test(items[1].answer)) return undefined
+  if (!/[01]|\n|^\s*[(]?[2-9ㄱ-ㅎ][.)]/u.test(text)) return ['', text]
+  const answer = text.replace(/^[가-힣 ]{1,10}(?:[은는]\s|:)\s*(?=[(]?[ㄱ-ㅎ]?[)=:]?\s*[01])/u, '')
+  const bit = '[(]?\\s*(?:[ㄱ-ㅎ][)]?\\s*(?:출력|값)?\\s*[은는]?\\s*[:=.]?\\s*)?[01](?![0-9]*[.)]\\s)\\s*[,/;)]*\\s*'
+  const bits = new RegExp(`^(?:${bit}){${items[0].answer.length}}(?![0-9])`, 'u').exec(answer)?.[0]
+  if (!bits) return undefined
+  const rest = answer.slice(bits.length).replace(/^\s*(?:입니다|이고|이며|이다)?[\s,/.]*(?:[(]?ㄴ[).:]\s*|ㄴ\s+)?/u, '')
+  return [bits.replace(/[^01]/gu, ''), rest]
+}
+
+/** 항목 이름과 상관없이 ㄱ, ㄴ, ㄷ이나 -로 차례만 적은 답 */
+function splitByOrderMarks(text: string, count: number) {
+  if (count < 2) return undefined
+  const letters = 'ㄱㄴㄷㄹㅁㅂ'
+  const lines = text.split('\n').map(line => line.trim()).filter(Boolean)
+  if (lines.length > count) return undefined
+  if (lines.length === count) {
+    const marks = [(index: number) => `[(]?${letters[index]}(?:[).:]|(?=\\s))\\s*`, () => '[-•*·]\\s+']
+    for (const mark of marks) {
+      const pieces = lines.map((line, index) => line.replace(new RegExp(`^${mark(index)}`, 'u'), ''))
+      if (pieces.every((piece, index) => piece !== lines[index])) return pieces
+    }
+    return undefined
+  }
+  // 한 줄에 이어 쓴 답은 ㄱ으로 시작하고, 기호가 항목 수만큼 한 번씩 차례대로 나와야 한다.
+  const answer = text.trim()
+  const find = (index: number, from = 0) =>
+    search(`(?:^|(?<=[\\s,/;]))[(]?${letters[index]}(?:[).:]|(?=\\s))\\s*`, answer, from)
+  const matches: RegExpExecArray[] = []
+  for (let index = 0; index < count; index++) {
+    const match = find(index, matches.length ? end(matches.at(-1)!) : 0)
+    if (!match || (index === 0 && match.index > 0) || find(index)!.index !== match.index || find(index, end(match))) return undefined
+    matches.push(match)
+  }
+  if (find(count)) return undefined
+  return matches.map((match, index) => strip(answer.slice(end(match), matches[index + 1]?.index), ' ,/;'))
 }
 
 /** items와 순서와 길이가 같은 답을 돌려준다. 나누지 못하면 undefined이다. */
@@ -417,7 +464,7 @@ export function splitAnswer(answer: string, items: Item[]): string[] | undefined
   const labels = items.map(item => normalize(item.label))
   let text = strip(normalize(answer).replaceAll('\r', ''), ' ')
   if (!text.trim()) return items.map(() => '')
-  let pieces = splitByLabels(text, labels)
+  let pieces = splitByBits(text.trim(), items) ?? splitByOrderMarks(text, count) ?? splitByLabels(text, labels)
   if (!pieces) {
     const numbered = splitByNumbers(text.trim(), count)
     pieces = numbered.pieces
