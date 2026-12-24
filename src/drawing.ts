@@ -93,6 +93,36 @@ export function drawStrokes(
   context.stroke()
 }
 
+/** 손떨림과 화소 단위의 흔들림을 없앤다. 남겨 두면 모델이 맞는 그림도 틀렸다고 한다. */
+function smooth(stroke: Stroke, spacing: number): Stroke {
+  const distances = [0]
+  for (let index = 1; index < stroke.length; index++) {
+    const [[x1, y1], [x2, y2]] = [stroke[index - 1], stroke[index]]
+    distances.push(distances[index - 1] + Math.hypot(x2 - x1, y2 - y1))
+  }
+  const length = distances.at(-1)!
+  if (length < 3 * spacing) return stroke
+  // 획을 따라 같은 간격으로 점을 다시 놓는다.
+  const last = Math.round(length / spacing)
+  let segment = 0
+  const points = Array.from({ length: last + 1 }, (_, index): [number, number] => {
+    const distance = length * index / last
+    while (segment < stroke.length - 2 && distances[segment + 1] < distance) segment++
+    const [[x1, y1], [x2, y2]] = [stroke[segment], stroke[segment + 1]]
+    const ratio = (distance - distances[segment]) / (distances[segment + 1] - distances[segment] || 1)
+    return [x1 + (x2 - x1) * ratio, y1 + (y2 - y1) * ratio]
+  })
+  // 이웃한 점과 가중 평균을 낸다. 양 끝 너머는 뒤집어 이어 붙여 끝점이 움직이지 않게 한다.
+  const at = (index: number, axis: 0 | 1): number => index < 0 ? 2 * points[0][axis] - at(-index, axis)
+    : index > last ? 2 * points[last][axis] - at(2 * last - index, axis) : points[index][axis]
+  const offsets = Array.from({ length: 13 }, (_, index) => index - 6)
+  const weights = offsets.map(offset => Math.exp(-(offset ** 2) / 8))
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  const average = (index: number, axis: 0 | 1) =>
+    offsets.reduce((sum, offset, order) => sum + at(index + offset, axis) * weights[order], 0) / total
+  return points.map((_, index) => [average(index, 0), average(index, 1)])
+}
+
 /** 모델에 보여 줄 그림. 어디에 얼마나 크게 그렸든 흰 바탕 가운데에 같은 굵기로 맞춘다. */
 export function renderForModel(strokes: Stroke[]): ImageData {
   const [width, height, margin] = [672, 384, 30]
@@ -105,7 +135,8 @@ export function renderForModel(strokes: Stroke[]): ImageData {
   const context = new OffscreenCanvas(width, height).getContext('2d')!
   context.fillStyle = '#fff'
   context.fillRect(0, 0, width, height)
-  drawStrokes(context, strokes, scale,
+  const spacing = Math.max(right - left, bottom - top) / 100
+  drawStrokes(context, strokes.map(stroke => smooth(stroke, spacing)), scale,
     width / 2 - (left + right) / 2 * scale, height / 2 - (top + bottom) / 2 * scale, 7.5)
   return context.getImageData(0, 0, width, height)
 }
