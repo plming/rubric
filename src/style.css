@@ -256,6 +256,7 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .reason { color: var(--ink-soft); font-size: .86rem; }
 .criterion-points { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .text-button { border: 0; background: transparent; text-decoration: underline; text-underline-offset: .2em; }
+.item-result > .text-button { display: block; min-height: 2.25rem; margin-left: auto; padding: 0; }
 .text-button:disabled { background: transparent; }
 
 .sidebar { display: grid; align-content: start; align-self: start; background: #fff; padding: 1.25rem; }

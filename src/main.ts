@@ -388,8 +388,6 @@ function render() {
       result.append(createRubricList(question, grade.decisions))
     }
     if (!blank && !isComplete(question) && canPrepare) {
-      const pending = question.rubric.length - (grade?.decisions.length ?? 0)
-      result.append(element('span', `채점할 기준 ${pending}개`))
       const retry = element('button', '이 문항 채점', 'text-button')
       retry.type = 'button'
       retry.disabled = !canGrade
