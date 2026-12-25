@@ -1,6 +1,7 @@
 :root {
   --font-ui: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-answer: "IBM Plex Mono", var(--font-ui);
+  --font-answer: "Nanum Myeongjo", var(--font-ui);
+  --font-code: "IBM Plex Mono", var(--font-ui);
   --font-pen: "Nanum Pen Script", var(--font-ui);
   --ink: #17181c;
   --ink-soft: #5b5d66;
@@ -182,6 +183,7 @@ button.primary:not(:disabled):hover { background: #b51d16; }
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  padding-block: .5rem;
   background: var(--paper-tint);
   border-right: 1px solid var(--paper-line);
   white-space: nowrap;
@@ -202,6 +204,7 @@ textarea {
   padding: 0 .75rem;
   color: var(--ink);
   font-family: var(--font-answer);
+  font-weight: 700;
   font-size: 1rem;
   line-height: var(--line);
   tab-size: 4;
@@ -211,6 +214,7 @@ textarea {
 @supports (field-sizing: content) {
   textarea { resize: none; }
 }
+textarea.code { font-family: var(--font-code); font-weight: 500; }
 .written textarea {
   min-height: calc(4 * var(--line));
   clip-path: inset(0 0 1px);
@@ -227,6 +231,7 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .drawing-board button { position: absolute; top: .5rem; right: .5rem; }
 
 .item-result {
+  grid-column: 1 / -1;
   position: relative;
   padding: .25rem .75rem;
   border-top: 1px solid var(--paper-line);
@@ -254,10 +259,13 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .reason { color: var(--ink-soft); font-size: .86rem; }
 .criterion-points { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .text-button { border: 0; background: transparent; text-decoration: underline; text-underline-offset: .2em; }
+.item-result > .text-button { display: block; min-height: 2.25rem; margin-left: auto; padding: 0; }
 .text-button:disabled { background: transparent; }
 
+/* 브라우저가 popover에 주는 모양을 지운다. */
+.scorecard { display: block; position: static; width: auto; margin: 0; border: 0; padding: 0; background: #fff; color: inherit; }
 .sidebar { display: grid; align-content: start; align-self: start; background: #fff; padding: 1.25rem; }
-#totals { scroll-margin-block: 1rem 9rem; }
+#totals { scroll-margin-top: 1rem; }
 .score { display: flex; align-items: baseline; gap: .4rem; margin-top: .75rem; }
 .score-label { margin-right: auto; font-weight: 700; }
 .score-value { font-size: 2.7rem; }
@@ -265,33 +273,25 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .score-total { margin-top: 0; padding-bottom: .35rem; border-bottom: 2px solid var(--ink); }
 .score-total .score-label, .score-total .score-points { font-size: 1.15rem; }
 .score-total .score-value { font-size: 4.6rem; line-height: .85; }
-.pending-link { display: block; margin-top: .5rem; font-size: .92rem; }
+/* 채점 상태에 따라 점수표의 높이가 바뀌지 않도록 점수와 안내가 들어갈 자리를 비워 둔다. */
+.score-value:empty::before { content: "0"; visibility: hidden; }
+.pending-notice { min-height: 1.55em; margin-top: .5rem; font-size: .92rem; }
 
 .bubbles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem 0; margin-top: .4rem; }
 .bubble {
   position: relative;
   height: 2.5rem;
   z-index: 0;
-  font-size: .82rem;
-  font-weight: 700;
+  color: #73757e;
   line-height: 1;
   text-decoration: none;
 }
-.bubble::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  z-index: -1;
-  width: 1.625rem;
-  height: 1.625rem;
-  border: 1.5px solid #85878f;
-  border-radius: 50%;
-}
-.bubble:hover::before { border-color: var(--ink); }
-.bubble.filled { color: #fff; }
-.bubble.filled::before { background: var(--ink); border-color: var(--ink); }
+.bubble:hover { text-decoration: underline; }
+.bubble.filled { color: var(--ink); font-weight: 700; }
 .bubble .mark { position: absolute; inset: 0; margin: auto; z-index: -1; width: 2.4rem; height: 2.4rem; }
+/* 세모 안에서 숫자가 선에 닿지 않도록 작게, 아래쪽에 놓는다. */
+.bubble:has(.mark-triangle) { padding-top: .45rem; font-size: .8rem; letter-spacing: -.04em; }
+.bubble .mark-triangle { inset: -.15rem -1rem; width: 2.8rem; height: 2.8rem; }
 
 .notice { margin-top: .75rem; color: var(--ink-soft); font-size: .85rem; word-break: keep-all; }
 .status:empty { display: none; }
@@ -301,8 +301,10 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 #grade-hint { margin: .5rem 0 0; color: var(--ink-soft); font-size: .85rem; }
 .run-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .run-actions button { flex: 1 1 100%; }
-.dock-score { display: none; }
-progress { width: 100%; accent-color: var(--ink); }
+.score-toggle { display: none; }
+.download { display: flex; align-items: center; gap: .6rem; }
+#download-percent { font-size: .92rem; font-variant-numeric: tabular-nums; }
+progress { flex: 1; min-width: 0; accent-color: var(--ink); }
 
 @media (min-width: 56.01rem) and (min-height: 44rem) {
   .sidebar { position: sticky; top: 1rem; }
@@ -311,8 +313,17 @@ progress { width: 100%; accent-color: var(--ink); }
 @media (max-width: 56rem) {
   .workspace { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
   .sidebar { display: contents; }
-  .scorecard { background: #fff; padding: 1rem; }
-  .graded .scorecard { order: -1; }
+  .scorecard {
+    position: fixed;
+    inset: auto 0 var(--dock-height);
+    max-height: calc(100dvh - var(--dock-height) - 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 1.25rem;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .scorecard:not(:popover-open) { display: none; }
+  .scorecard::backdrop { bottom: var(--dock-height); background: rgb(0 0 0 / .4); }
   .bubbles { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .grading-actions {
     position: fixed;
@@ -327,8 +338,21 @@ progress { width: 100%; accent-color: var(--ink); }
   #run-status:not(:empty) + #model-status, .grading-actions #grade-hint { display: none; }
   .run-actions { flex-wrap: nowrap; align-items: center; }
   .run-actions button { flex: 1 1 auto; }
+  .run-actions .score-toggle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .6rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .score-toggle .icon { margin: 0; }
+  body:has(.scorecard:popover-open) .score-toggle .icon { rotate: 180deg; }
   .dock-score { display: flex; align-items: baseline; gap: .3rem; white-space: nowrap; }
-  .dock-score .score-label { display: none; }
+  .dock-score .score-points { font-weight: 500; }
+  .dock-score .score-label { position: absolute; clip-path: inset(50%); }
 }
 
 @media (max-width: 40rem) {
@@ -360,6 +384,8 @@ progress { width: 100%; accent-color: var(--ink); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .scorecard:popover-open { animation: rise .25s ease-out; }
+  @keyframes rise { from { translate: 0 100%; } }
   .earned .mark path { stroke-dasharray: 1; animation: draw .45s ease-out backwards; }
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 }

@@ -12,7 +12,7 @@
 | 도메인 타입과 점수 계산 | `src/domain.ts` |
 | 시행 학년도, 과목명, 문항과 배점, 부분점수 기준 | `src/exams/*.json` |
 | 시험 데이터 불러오기와 배점 합계 검사 | `src/exam.ts` |
-| 교시, 답안지 쪽 구성 | `src/answer-sheet.ts` |
+| 교시, 답안지 쪽 구성, 코드를 쓰는 문항 | `src/answer-sheet.ts` |
 | 답안지, 입력 상태, 채점 실행·취소와 합계 | `index.html`, `src/main.ts`, `src/style.css` |
 | 채점 표시(동그라미·세모·빗금) | `src/marks.ts` |
 | 로고, 앱 아이콘, 공유 이미지 | `public/` |
@@ -36,7 +36,7 @@
 ## 디자인 기준
 
 - 검은색은 응시생이 쓴 것(답안, 마킹), 빨간색은 rubric이 하는 일(채점 버튼, 점수, 채점 표시)에만 쓴다. 분홍·보라·주황·파랑은 답안지 쪽마다 다른 인쇄색이다.
-- 글꼴은 외부 CDN 없이 `src/fonts.css`에서 빌드에 포함한다. 화면과 답안지는 Gothic A1, 답안의 영문과 코드는 IBM Plex Mono, 점수는 Nanum Pen Script이다.
+- 글꼴은 외부 CDN 없이 `src/fonts.css`에서 빌드에 포함한다. 화면과 답안지는 Gothic A1, 답안은 나눔명조, 코드나 식을 쓰는 문항의 답안은 IBM Plex Mono, 점수는 Nanum Pen Script이다.
 
 ## 변경 후 확인
 

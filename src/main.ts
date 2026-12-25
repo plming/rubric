@@ -31,8 +31,12 @@ const runStatus = get('run-status')
 const gradeHint = get('grade-hint')
 const draftStatus = get('draft-status')
 const progress = get<HTMLProgressElement>('download-progress')
+const progressPercent = get('download-percent')
 const totals = get('totals')
+const scorecard = get('scorecard')
 const dockScore = get('dock-score')
+/** 화면이 넓으면 점수표가 답안지 옆에 늘 보이고, 좁으면 하단 막대에서 연다. */
+const wideScreen = matchMedia('(min-width: 56.01rem)')
 const positionKey = `self-grading:${exam.schoolYear}:${exam.subject}:position`
 let activeSection: Section = 'A'
 let lastPosition = ''
@@ -213,6 +217,7 @@ function createAnswerRow(question: Question) {
   const input = element('textarea')
   input.id = label.htmlFor
   input.rows = isShort ? 2 : 4
+  input.classList.toggle('code', answerSheets[paper].codeNumbers.includes(number))
   input.spellcheck = false
   input.setAttribute('aria-label', `전공 ${paper} ${number}번 ${isShort ? '기입형' : '서술형'} 답안`)
   input.value = answers[id] ?? ''
@@ -235,8 +240,8 @@ function createAnswerRow(question: Question) {
   result.hidden = true
   fields.set(id, { label, input, result, board })
   const cell = element('div', '', 'answer-cell')
-  cell.append(input, ...(board ? [board.element] : []), result)
-  row.append(label, cell)
+  cell.append(input, ...(board ? [board.element] : []))
+  row.append(label, cell, result)
   return row
 }
 
@@ -287,7 +292,7 @@ function createScore(label: string, items: Question[], className: string) {
   row.append(
     element('span', label, 'score-label'),
     element('strong', graded.length ? format.format(score) : '', 'score-value'),
-    element('span', `/ ${points}점`, 'score-points'),
+    element('span', graded.length ? `/ ${points}점` : `${points}점`, 'score-points'),
   )
   return row
 }
@@ -300,13 +305,14 @@ function renderTotals() {
 
   const label = started && pending.length ? '지금까지' : '총점'
   totals.replaceChildren(createScore(label, questions, 'score score-total'))
+  const pendingNotice = element('p', '', 'pending-notice')
   if (started && pending.length) {
     const pendingPoints = pending
       .flatMap(question => question.rubric.slice(grades.get(questionId(question))?.decisions.length ?? 0))
       .reduce((sum, criterion) => sum + criterion.points, 0)
-    const link = element('a', `${pending.length}문항 ${format.format(pendingPoints)}점은 채점 전입니다`, 'pending-link')
+    const link = element('a', `${pending.length}문항 ${format.format(pendingPoints)}점은 채점 전입니다`)
     link.href = `#answer-${questionId(pending[0])}`
-    totals.append(link)
+    pendingNotice.append(link)
   }
   for (const section of sections) {
     const items = questionsIn(section)
@@ -314,9 +320,9 @@ function renderTotals() {
     bubbles.append(...items.map(createBubble))
     totals.append(createScore(`전공 ${section}`, items, 'score'), bubbles)
   }
-  document.body.classList.toggle('graded', started)
-  dockScore.hidden = !started
-  dockScore.replaceChildren(...createScore(label, questions, '').childNodes)
+  totals.append(pendingNotice)
+  if (started) dockScore.replaceChildren(...createScore(label, questions, '').childNodes)
+  else dockScore.textContent = '점수표'
 }
 
 function createRubricList(question: Question, decisions: Decision[]) {
@@ -341,18 +347,13 @@ function createRubricList(question: Question, decisions: Decision[]) {
 
 function render() {
   const busy = Boolean(operation)
-  const canGrade = (question: Question) => !busy && (Boolean(model) || isBlank(question))
+  const canGrade = Boolean(model) && !busy
   const pending = questions.filter(question => !isComplete(question))
-  const available = pending.filter(canGrade)
-  gradeButton.disabled = available.length === 0
-  const needsModel = !model && canPrepare && pending.length > 0 && available.length === 0 && !busy
-  gradeButton.hidden = needsModel || (started && !available.length)
+  gradeButton.hidden = !canGrade || !pending.length
   gradeButton.textContent = started ? '남은 문항 채점' : '채점 시작'
   gradeHint.textContent = busy ? ''
     : !pending.length ? (runStatus.textContent ? '' : '채점이 완료되었습니다.')
-    : !needsModel && !model && available.length < pending.length
-      ? `AI 채점이 필요한 문항 ${pending.length - available.length}개`
-      : !started ? '공란은 0점으로 채점합니다.' : ''
+    : model && !started ? '공란은 0점으로 채점합니다.' : ''
   for (const section of sections) {
     const items = questionsIn(section)
     const label = `${items.filter(question => !isBlank(question)).length}/${items.length} 작성`
@@ -362,7 +363,7 @@ function render() {
   }
   prepareButton.hidden = Boolean(model) || !canPrepare || preparingModel
   prepareButton.textContent = cachedModel ? '저장된 모델 불러오기' : `AI 채점 준비 · 약 ${modelSize}`
-  prepareButton.classList.toggle('primary', needsModel)
+  prepareButton.classList.toggle('primary', pending.length > 0)
   prepareButton.disabled = busy
   cancelButton.hidden = !busy
   modelStatus.hidden = !pending.length
@@ -377,27 +378,24 @@ function render() {
     board?.setReadOnly(busy)
     const grade = grades.get(id)
     const blank = isBlank(question)
-    result.hidden = !started || blank
-    const rendered = JSON.stringify([started, grade, blank])
+    result.hidden = blank || (!grade && !canPrepare)
+    const rendered = JSON.stringify([started, grade, blank, canPrepare])
     if (field.rendered === rendered) {
       const retry = result.querySelector('button')
-      if (retry) retry.disabled = !canGrade(question)
+      if (retry) retry.disabled = !canGrade
       continue
     }
     field.rendered = rendered
     result.replaceChildren()
     label.querySelector('.earned')?.remove()
-    if (!started) continue
     if (grade && isComplete(question)) label.append(createEarnedScore(grade.score, question.points, blank))
     if (grade && !blank) {
       result.append(createRubricList(question, grade.decisions))
     }
-    if (!blank && !isComplete(question)) {
-      const pending = question.rubric.length - (grade?.decisions.length ?? 0)
-      result.append(element('span', `채점할 기준 ${pending}개`))
+    if (!blank && !isComplete(question) && canPrepare) {
       const retry = element('button', '이 문항 채점', 'text-button')
       retry.type = 'button'
-      retry.disabled = !canGrade(question)
+      retry.disabled = !canGrade
       retry.addEventListener('click', () => void gradeQuestions([question]))
       result.append(retry)
     }
@@ -416,7 +414,7 @@ async function checkModel() {
   }
   try {
     cachedModel = await isModelStored()
-    modelStatus.textContent = cachedModel ? '저장된 AI 모델이 있습니다.' : ''
+    modelStatus.textContent = cachedModel ? '저장된 AI 모델이 있습니다.' : 'AI 모델은 와이파이에서 받는 것을 권합니다.'
   } catch {
     modelStatus.textContent = '저장된 모델 파일을 확인할 수 없습니다.'
   }
@@ -426,27 +424,26 @@ async function checkModel() {
 
 async function gradeQuestions(selected: Question[]) {
   const loadedModel = model
-  const targets = selected.filter(question => loadedModel || isBlank(question))
-  if (operation || !targets.length) return
+  if (operation || !loadedModel || !selected.length) return
   const controller = new AbortController()
   operation = controller
-  if (!targets.every(isBlank)) {
+  if (!selected.every(isBlank)) {
     // Let a reader start moving the page before submitting the first GPU prefill.
     scrollQuietAt = Math.max(scrollQuietAt, performance.now() + 600)
   }
   started = true
   render()
   try {
-    for (const [index, question] of targets.entries()) {
+    for (const [index, question] of selected.entries()) {
       if (controller.signal.aborted) break
       const id = questionId(question)
-      runStatus.textContent = `전공 ${question.paper} ${question.number}번 채점 중 · ${index + 1}/${targets.length}`
+      runStatus.textContent = `전공 ${question.paper} ${question.number}번 채점 중 · ${index + 1}/${selected.length}`
       if (isBlank(question)) {
         grades.set(id, scoreDecisions(question, question.rubric.map((_, index) => ({
           criterion: index + 1, met: false, evidence: '', reason: '답안을 작성하지 않았습니다.',
         }))))
         resultsDirty = true
-      } else if (loadedModel) {
+      } else {
         const decisions: Decision[] = [...grades.get(id)?.decisions ?? []]
         for (let criterion = decisions.length + 1; criterion <= question.rubric.length; criterion++) {
           await waitForScrollEnd()
@@ -460,9 +457,7 @@ async function gradeQuestions(selected: Question[]) {
       }
       render()
     }
-    runStatus.textContent = controller.signal.aborted ? '채점을 중단했습니다.'
-      : !model && selected.some(question => !isComplete(question)) ? 'AI 없이 채점할 수 있는 문항을 채점했습니다.'
-        : '채점을 완료했습니다.'
+    runStatus.textContent = controller.signal.aborted ? '채점을 중단했습니다.' : '채점을 완료했습니다.'
   } catch (error) {
     if (!(error instanceof GraderStoppedError)) throw error
     model = undefined
@@ -483,22 +478,26 @@ async function loadModel() {
   runStatus.textContent = ''
   modelStatus.textContent = cachedModel
     ? '저장된 AI 모델을 불러오는 중입니다.'
-    : 'AI 모델을 내려받는 중입니다. 다음부터는 다시 받지 않습니다.'
+    : 'AI 모델을 내려받는 중입니다. 처음 한 번만 받으면 됩니다.'
   progress.removeAttribute('value')
   progress.hidden = false
+  progressPercent.textContent = ''
   render()
   try {
     model = await loadGrader(controller.signal, percent => {
       progress.value = percent
+      progressPercent.textContent = `${Math.floor(percent)}%`
     })
     cachedModel = true
     modelStatus.textContent = 'AI 채점 준비가 끝났습니다.'
   } catch {
     cachedModel = await isModelStored().catch(() => false)
-    modelStatus.textContent = controller.signal.aborted
-      ? '모델 준비를 중단했습니다.' : '모델을 준비할 수 없습니다. 브라우저 상태를 확인해 주세요.'
+    modelStatus.textContent = controller.signal.aborted ? '모델 준비를 중단했습니다.'
+      : cachedModel ? '모델을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.'
+        : '모델을 내려받지 못했습니다. 인터넷 연결과 저장 공간을 확인한 뒤 다시 시도해 주세요.'
   } finally {
     progress.hidden = true
+    progressPercent.textContent = ''
     preparingModel = false
     operation = undefined
     render()
@@ -508,9 +507,19 @@ async function loadModel() {
 prepareButton.addEventListener('click', () => void loadModel())
 
 gradeButton.addEventListener('click', () => {
-  void gradeQuestions(questions.filter(question => !isComplete(question)))
+  void gradeQuestions(questions.filter(question => !isComplete(question))).then(() => {
+    if (!wideScreen.matches && questions.every(isComplete)) scorecard.showPopover()
+  })
   totals.scrollIntoView({ block: 'nearest' })
 })
+totals.addEventListener('click', event => {
+  if ((event.target as Element).closest('a')) scorecard.hidePopover()
+})
+wideScreen.addEventListener('change', () => scorecard.hidePopover())
+// 점수표는 하단 막대 바로 위에 뜬다.
+new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty('--dock-height', `${entry.borderBoxSize[0].blockSize}px`)
+}).observe(get('grading-actions'))
 cancelButton.addEventListener('click', () => operation?.abort())
 for (const name of ['wheel', 'touchmove', 'scroll']) {
   window.addEventListener(name, noteScrolling, { passive: true, capture: true })
