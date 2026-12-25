@@ -3,10 +3,11 @@ import type { Question, Stroke } from './domain.ts'
 import { questionId, readDraft, readDrawings, saveDraft, saveDrawings, type Answers, type Drawings, type QuestionId } from './draft.ts'
 import { createDrawingBoard } from './drawing.ts'
 import { exam } from './exam.ts'
-import { GraderStoppedError, isModelCached, loadGrader, type Grader } from './grader.ts'
+import { GraderStoppedError, loadGrader, type Grader } from './grader.ts'
 import { createMark, markForScore } from './marks.ts'
 import { modelSize } from './model-files.ts'
 import { gradeCriterion, scoreDecisions, type Decision, type Grade } from './model.ts'
+import { isModelStored } from './model-storage.ts'
 import { restoreResults, saveResults } from './results.ts'
 
 function get<T extends HTMLElement>(id: string): T {
@@ -397,7 +398,8 @@ async function checkModel() {
     modelStatus.textContent = withoutModelMessage
     return
   }
-  if (!navigator.gpu) {
+  // 실행 엔진의 JSPI 빌드가 쓰는 기능
+  if (!navigator.gpu || !('Suspending' in WebAssembly)) {
     modelStatus.textContent = withoutModelMessage
     return
   }
@@ -412,7 +414,7 @@ async function checkModel() {
     return
   }
   try {
-    cachedModel = await isModelCached()
+    cachedModel = await isModelStored()
     modelStatus.textContent = cachedModel
       ? '저장된 AI 모델이 있습니다.'
       : ''
@@ -493,7 +495,7 @@ async function loadModel() {
     cachedModel = true
     modelStatus.textContent = 'AI 채점 준비가 끝났습니다.'
   } catch {
-    cachedModel = await isModelCached().catch(() => false)
+    cachedModel = await isModelStored().catch(() => false)
     modelStatus.textContent = controller.signal.aborted
       ? '모델 준비를 중단했습니다.' : '모델을 준비할 수 없습니다. 브라우저 상태를 확인해 주세요.'
   } finally {

@@ -1,9 +1,11 @@
+import engineModule from 'onnxruntime-web/ort-wasm-simd-threaded.jspi.mjs?url'
+import engineBinary from 'onnxruntime-web/ort-wasm-simd-threaded.jspi.wasm?url'
 import {
-  AutoProcessor, DynamicCache, Qwen3_5ForConditionalGeneration, RawImage, Tensor,
-  type ProgressInfo,
+  AutoProcessor, DynamicCache, env, Qwen3_5ForConditionalGeneration, RawImage, Tensor,
 } from '@huggingface/transformers'
 import type { GradingRequest, WorkerReply, WorkerRequest } from './grader.ts'
 import { modelId, modelOptions } from './model-files.ts'
+import { deleteOldModels, storeModel } from './model-storage.ts'
 
 type Processor = Awaited<ReturnType<typeof AutoProcessor.from_pretrained>>
 type Cache = Record<string, Tensor>
@@ -21,12 +23,13 @@ function send(reply: WorkerReply) {
 }
 
 async function load() {
-  const progress_callback = (info: ProgressInfo) => {
-    if (info.status === 'progress_total') send({ type: 'progress', percent: info.progress })
-  }
+  await deleteOldModels()
+  const externalData = await storeModel(percent => send({ type: 'progress', percent }))
+  // Transformers.js가 기본으로 쓰는 Asyncify 빌드는 저장된 파일을 통째로 메모리에 올린다.
+  env.backends.onnx.wasm!.wasmPaths = { mjs: engineModule, wasm: engineBinary }
   processor = await AutoProcessor.from_pretrained(modelId, { revision: modelOptions.revision })
   model = await Qwen3_5ForConditionalGeneration.from_pretrained(modelId, {
-    ...modelOptions, progress_callback,
+    ...modelOptions, use_external_data_format: false, session_options: { externalData },
   }) as Qwen3_5ForConditionalGeneration
   config = model.config as unknown as typeof config
 }

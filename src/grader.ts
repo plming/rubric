@@ -1,5 +1,3 @@
-import { modelId, modelOptions } from './model-files.ts'
-
 export type GradingRequest =
   | { kind: 'text'; instruction: string; question: string }
   | { kind: 'drawing'; image: ImageData; promptVectors: Float32Array; question: string }
@@ -16,13 +14,6 @@ export type Grader = {
 }
 
 export class GraderStoppedError extends Error {}
-
-export async function isModelCached(): Promise<boolean> {
-  // 모델을 받은 적이 없는 기기에서는 라이브러리를 내려받지 않는다.
-  if (!await caches.has('transformers-cache')) return false
-  const { ModelRegistry } = await import('@huggingface/transformers')
-  return ModelRegistry.is_cached(modelId, modelOptions)
-}
 
 export async function loadGrader(signal: AbortSignal, progress: (percent: number) => void): Promise<Grader> {
   const worker = new Worker(new URL('./grader.worker.ts', import.meta.url), { type: 'module' })
