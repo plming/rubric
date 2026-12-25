@@ -214,6 +214,7 @@ function createAnswerRow(question: Question) {
   const input = element('textarea')
   input.id = label.htmlFor
   input.rows = isShort ? 2 : 4
+  input.classList.toggle('code', answerSheets[paper].codeNumbers.includes(number))
   input.spellcheck = false
   input.setAttribute('aria-label', `전공 ${paper} ${number}번 ${isShort ? '기입형' : '서술형'} 답안`)
   input.value = answers[id] ?? ''

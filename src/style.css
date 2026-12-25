@@ -1,6 +1,7 @@
 :root {
   --font-ui: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-answer: "IBM Plex Mono", var(--font-ui);
+  --font-answer: "Nanum Myeongjo", var(--font-ui);
+  --font-code: "IBM Plex Mono", var(--font-ui);
   --font-pen: "Nanum Pen Script", var(--font-ui);
   --ink: #17181c;
   --ink-soft: #5b5d66;
@@ -203,6 +204,7 @@ textarea {
   padding: 0 .75rem;
   color: var(--ink);
   font-family: var(--font-answer);
+  font-weight: 700;
   font-size: 1rem;
   line-height: var(--line);
   tab-size: 4;
@@ -212,6 +214,7 @@ textarea {
 @supports (field-sizing: content) {
   textarea { resize: none; }
 }
+textarea.code { font-family: var(--font-code); font-weight: 500; }
 .written textarea {
   min-height: calc(4 * var(--line));
   clip-path: inset(0 0 1px);
