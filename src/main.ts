@@ -33,7 +33,10 @@ const draftStatus = get('draft-status')
 const progress = get<HTMLProgressElement>('download-progress')
 const progressPercent = get('download-percent')
 const totals = get('totals')
+const scorecard = get('scorecard')
 const dockScore = get('dock-score')
+/** 화면이 넓으면 점수표가 답안지 옆에 늘 보이고, 좁으면 하단 막대에서 연다. */
+const wideScreen = matchMedia('(min-width: 56.01rem)')
 const positionKey = `self-grading:${exam.schoolYear}:${exam.subject}:position`
 let activeSection: Section = 'A'
 let lastPosition = ''
@@ -318,9 +321,8 @@ function renderTotals() {
     totals.append(createScore(`전공 ${section}`, items, 'score'), bubbles)
   }
   totals.append(pendingNotice)
-  document.body.classList.toggle('graded', started)
-  dockScore.hidden = !started
-  dockScore.replaceChildren(...createScore(label, questions, '').childNodes)
+  if (started) dockScore.replaceChildren(...createScore(label, questions, '').childNodes)
+  else dockScore.textContent = '점수표'
 }
 
 function createRubricList(question: Question, decisions: Decision[]) {
@@ -505,9 +507,19 @@ async function loadModel() {
 prepareButton.addEventListener('click', () => void loadModel())
 
 gradeButton.addEventListener('click', () => {
-  void gradeQuestions(questions.filter(question => !isComplete(question)))
+  void gradeQuestions(questions.filter(question => !isComplete(question))).then(() => {
+    if (!wideScreen.matches && questions.every(isComplete)) scorecard.showPopover()
+  })
   totals.scrollIntoView({ block: 'nearest' })
 })
+totals.addEventListener('click', event => {
+  if ((event.target as Element).closest('a')) scorecard.hidePopover()
+})
+wideScreen.addEventListener('change', () => scorecard.hidePopover())
+// 점수표는 하단 막대 바로 위에 뜬다.
+new ResizeObserver(([entry]) => {
+  document.documentElement.style.setProperty('--dock-height', `${entry.borderBoxSize[0].blockSize}px`)
+}).observe(get('grading-actions'))
 cancelButton.addEventListener('click', () => operation?.abort())
 for (const name of ['wheel', 'touchmove', 'scroll']) {
   window.addEventListener(name, noteScrolling, { passive: true, capture: true })
