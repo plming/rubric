@@ -21,18 +21,18 @@ export async function loadGrader(signal: AbortSignal, progress: (percent: number
   function ask(request: WorkerRequest) {
     return new Promise<WorkerReply>((resolve, reject) => {
       const listeners = new AbortController()
-      function finish(settle: () => void) {
-        listeners.abort()
-        settle()
-      }
       function stop(error: unknown) {
         worker.terminate()
-        finish(() => reject(error))
+        listeners.abort()
+        reject(error)
       }
       worker.addEventListener('message', ({ data }: MessageEvent<WorkerReply>) => {
         if (data.type === 'progress') progress(data.percent)
         else if (data.type === 'error') stop(new GraderStoppedError(data.message))
-        else finish(() => resolve(data))
+        else {
+          listeners.abort()
+          resolve(data)
+        }
       }, { signal: listeners.signal })
       worker.addEventListener('error', event => stop(new GraderStoppedError(event.message)), { signal: listeners.signal })
       if (request.type === 'load') signal.addEventListener('abort', () => stop(signal.reason), { signal: listeners.signal })

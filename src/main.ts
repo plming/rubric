@@ -1,5 +1,5 @@
 import { answerSheets, sections, type Section } from './answer-sheet.ts'
-import type { Question, Stroke } from './domain.ts'
+import type { Question } from './domain.ts'
 import { questionId, readDraft, readDrawings, saveDraft, saveDrawings, type Answers, type Drawings, type QuestionId } from './draft.ts'
 import { createDrawingBoard } from './drawing.ts'
 import { exam } from './exam.ts'
@@ -62,7 +62,6 @@ try {
 }
 
 function restoreGrades() {
-  grades = new Map()
   try {
     grades = restoreResults(localStorage, questions, answers, drawings)
   } catch {
@@ -89,6 +88,10 @@ async function waitForScrollEnd() {
   while (scrollQuietAt > performance.now()) {
     await new Promise(resolve => setTimeout(resolve, scrollQuietAt - performance.now()))
   }
+}
+
+function questionsIn(section: Section) {
+  return questions.filter(question => question.paper === section)
 }
 
 function isBlank(question: Question) {
@@ -128,114 +131,121 @@ function revealPosition(id: string, focus = false) {
   return true
 }
 
+function createSectionButton(section: Section) {
+  const button = element('button')
+  button.append(element('span', `전공 ${section}`), element('span', '', 'section-count'))
+  button.setAttribute('aria-label', `전공 ${section}`)
+  button.id = `section-${section}`
+  button.type = 'button'
+  button.setAttribute('aria-controls', `sheets-${section}`)
+  button.addEventListener('click', () => {
+    if (section === activeSection) return
+    showSection(section)
+    rememberPosition(`paper-${section}-1`)
+    history.replaceState(null, '', `#${lastPosition}`)
+  })
+  return button
+}
+
+function createPaper(section: Section, page: number) {
+  const sheet = element('section', '', `paper paper-${section.toLowerCase()}-${page}`)
+  sheet.id = `paper-${section}-${page}`
+  sheet.tabIndex = -1
+  const heading = element('h3')
+  heading.append(
+    element('span', `${exam.schoolYear}학년도 중등학교교사 임용후보자 선정경쟁시험`),
+    ' ',
+    element('strong', '제1차 시험 답안지'),
+  )
+  heading.id = `heading-${section}-${page}`
+  sheet.setAttribute('aria-labelledby', heading.id)
+  const title = element('header', '', 'paper-title')
+  title.append(element('span', `${answerSheets[section].period}교시`, 'paper-period'), heading)
+  const meta = element('div', '', 'paper-meta')
+  const subject = element('div', '', 'paper-field')
+  subject.append(element('span', '응시 과목'), element('strong', exam.subject))
+  const booklet = element('div', '', 'paper-field paper-booklet')
+  booklet.append(element('strong', `전공 ${section}`), element('span', '전용 답안지'))
+  const pageNav = element('nav', '', 'paper-pages')
+  pageNav.setAttribute('aria-label', `전공 ${section} 답안지 쪽 이동`)
+  pageNav.append(element('span', '쪽 번호'))
+  for (const number of [1, 2]) {
+    const id = `paper-${section}-${number}`
+    const link = element('a', String(number))
+    link.href = `#${id}`
+    link.addEventListener('click', () => rememberPosition(id))
+    link.setAttribute('aria-label', `${number}쪽`)
+    if (number === page) link.setAttribute('aria-current', 'page')
+    pageNav.append(link)
+  }
+  meta.append(booklet, pageNav, subject)
+  const grid = element('div', '', 'answer-grid')
+  const { firstPageCount } = answerSheets[section]
+  grid.append(...questionsIn(section)
+    .filter(({ number }) => (number <= firstPageCount ? 1 : 2) === page)
+    .map(createAnswerRow))
+  sheet.append(title, meta, grid)
+  return sheet
+}
+
+/** 답안이 바뀌면 저장하고, 그 문항의 채점 결과를 지운다. */
+function updateAnswer(id: QuestionId, save: () => void) {
+  const hadGrade = grades.delete(id)
+  try {
+    save()
+    draftStatus.textContent = '이 브라우저에 자동 저장'
+  } catch {
+    draftStatus.textContent = '답안을 자동 저장할 수 없습니다.'
+  }
+  if (hadGrade) persistGrades()
+  runStatus.textContent = started ? '수정된 문항은 다시 채점할 수 있습니다.' : ''
+  render()
+}
+
+function createAnswerRow(question: Question) {
+  const { paper, number, points } = question
+  const id = questionId(question)
+  const isShort = number <= answerSheets[paper].shortCount
+  const row = element('div', '', isShort ? 'answer-row' : 'answer-row written')
+  const label = element('label', '', 'number')
+  label.htmlFor = `answer-${id}`
+  label.append(element('strong', `문항 ${number}`), element('span', `(${points}점)`))
+  const input = element('textarea')
+  input.id = label.htmlFor
+  input.rows = isShort ? 2 : 4
+  input.spellcheck = false
+  input.setAttribute('aria-label', `전공 ${paper} ${number}번 ${isShort ? '기입형' : '서술형'} 답안`)
+  input.value = answers[id] ?? ''
+  input.addEventListener('focus', () => {
+    rememberPosition(input.id)
+    history.replaceState(null, '', `#${input.id}`)
+  })
+  input.addEventListener('input', () => {
+    answers[id] = input.value
+    updateAnswer(id, () => saveDraft(localStorage, answers))
+  })
+  const board = question.rubric.some(criterion => criterion.isDrawing)
+    ? createDrawingBoard(drawings[id] ?? [], `전공 ${paper} ${number}번 그림 답안`, strokes => {
+      if (strokes.length) drawings[id] = strokes
+      else delete drawings[id]
+      updateAnswer(id, () => saveDrawings(localStorage, drawings))
+    })
+    : undefined
+  const result = element('div', '', 'item-result')
+  result.hidden = true
+  fields.set(id, { label, input, result, board })
+  const cell = element('div', '', 'answer-cell')
+  cell.append(input, ...(board ? [board.element] : []), result)
+  row.append(label, cell)
+  return row
+}
+
 function buildSheets() {
   for (const section of sections) {
-    const wrapper = element('div', '', `subject subject-${section.toLowerCase()}`)
+    get('sections').append(createSectionButton(section))
+    const wrapper = element('div')
     wrapper.id = `sheets-${section}`
-    const sectionButton = element('button')
-    sectionButton.append(element('span', `전공 ${section}`), element('span', '', 'section-count'))
-    sectionButton.setAttribute('aria-label', `전공 ${section}`)
-    sectionButton.id = `section-${section}`
-    sectionButton.type = 'button'
-    sectionButton.setAttribute('aria-controls', wrapper.id)
-    sectionButton.addEventListener('click', () => {
-      if (section === activeSection) return
-      showSection(section)
-      rememberPosition(`paper-${section}-1`)
-      history.replaceState(null, '', `#${lastPosition}`)
-    })
-    get('sections').append(sectionButton)
-    for (const page of [1, 2]) {
-      const sheet = element('section', '', `paper paper-${section.toLowerCase()}-${page}`)
-      sheet.id = `paper-${section}-${page}`
-      sheet.tabIndex = -1
-      const heading = element('h3', '')
-      heading.append(
-        element('span', `${exam.schoolYear}학년도 중등학교교사 임용후보자 선정경쟁시험`),
-        ' ',
-        element('strong', '제1차 시험 답안지'),
-      )
-      heading.id = `heading-${section}-${page}`
-      sheet.setAttribute('aria-labelledby', heading.id)
-      const title = element('header', '', 'paper-title')
-      title.append(element('span', `${answerSheets[section].period}교시`, 'paper-period'), heading)
-      const meta = element('div', '', 'paper-meta')
-      const subject = element('div', '', 'paper-field')
-      subject.append(element('span', '응시 과목'), element('strong', exam.subject))
-      const booklet = element('div', '', 'paper-field paper-booklet')
-      booklet.append(element('strong', `전공 ${section}`), element('span', '전용 답안지'))
-      const pageNav = element('nav', '', 'paper-pages')
-      pageNav.setAttribute('aria-label', `전공 ${section} 답안지 쪽 이동`)
-      pageNav.append(element('span', '쪽 번호'))
-      for (const number of [1, 2]) {
-        const link = element('a', String(number))
-        link.href = `#paper-${section}-${number}`
-        link.addEventListener('click', () => rememberPosition(`paper-${section}-${number}`))
-        link.setAttribute('aria-label', `${number}쪽`)
-        if (number === page) link.setAttribute('aria-current', 'page')
-        pageNav.append(link)
-      }
-      meta.append(booklet, pageNav, subject)
-      sheet.append(title, meta)
-      const grid = element('div', '', 'answer-grid')
-      const { shortCount, firstPageCount } = answerSheets[section]
-      for (const question of questions.filter(q => q.paper === section && (q.number <= firstPageCount ? 1 : 2) === page)) {
-        const { number, points } = question
-        const id = questionId(question)
-        const kind = number <= shortCount ? 'short' : 'written'
-        const row = element('div', '', `answer-row ${kind}`)
-        const label = element('label', '', 'number')
-        label.htmlFor = `answer-${id}`
-        label.append(element('strong', `문항 ${number}`), element('span', `(${points}점)`))
-        const cell = element('div', '', 'answer-cell')
-        const input = element('textarea')
-        input.id = label.htmlFor
-        input.rows = kind === 'short' ? 2 : 4
-        input.spellcheck = false
-        input.setAttribute('aria-label', `전공 ${section} ${number}번 ${kind === 'short' ? '기입형' : '서술형'} 답안`)
-        input.value = answers[id] ?? ''
-        const result = element('div', '', 'item-result')
-        result.hidden = true
-        fields.set(id, { label, input, result })
-        input.addEventListener('focus', () => {
-          rememberPosition(input.id)
-          history.replaceState(null, '', `#${input.id}`)
-        })
-        const update = () => {
-          const hadGrade = grades.delete(id)
-          try {
-            saveDraft(localStorage, answers)
-            saveDrawings(localStorage, drawings)
-            draftStatus.textContent = '이 브라우저에 자동 저장'
-          } catch {
-            draftStatus.textContent = '답안을 자동 저장할 수 없습니다.'
-          }
-          if (hadGrade) persistGrades()
-          runStatus.textContent = started ? '수정된 문항은 다시 채점할 수 있습니다.' : ''
-          render()
-        }
-        input.addEventListener('input', () => {
-          answers[id] = input.value
-          update()
-        })
-        cell.append(input)
-        if (question.rubric.some(criterion => criterion.isDrawing)) {
-          const change = (strokes: Stroke[]) => {
-            if (strokes.length) drawings[id] = strokes
-            else delete drawings[id]
-            update()
-          }
-          const board = createDrawingBoard(drawings[id] ?? [], `전공 ${section} ${number}번 그림 답안`, change)
-          fields.get(id)!.board = board
-          cell.append(board.element)
-        }
-        cell.append(result)
-        row.append(label, cell)
-        grid.append(row)
-      }
-      sheet.append(grid)
-      wrapper.append(sheet)
-    }
+    wrapper.append(createPaper(section, 1), createPaper(section, 2))
     get('sheets').append(wrapper)
   }
   showSection('A')
@@ -291,17 +301,15 @@ function renderTotals() {
   const label = started && pending.length ? '지금까지' : '총점'
   totals.replaceChildren(createScore(label, questions, 'score score-total'))
   if (started && pending.length) {
-    const pendingPoints = pending.reduce((sum, question) => {
-      const decided = grades.get(questionId(question))?.decisions ?? []
-      return sum + question.rubric.reduce((subtotal, criterion, index) =>
-        subtotal + (decided.some(decision => decision.criterion === index + 1) ? 0 : criterion.points), 0)
-    }, 0)
+    const pendingPoints = pending
+      .flatMap(question => question.rubric.slice(grades.get(questionId(question))?.decisions.length ?? 0))
+      .reduce((sum, criterion) => sum + criterion.points, 0)
     const link = element('a', `${pending.length}문항 ${format.format(pendingPoints)}점은 채점 전입니다`, 'pending-link')
     link.href = `#answer-${questionId(pending[0])}`
     totals.append(link)
   }
   for (const section of sections) {
-    const items = questions.filter(question => question.paper === section)
+    const items = questionsIn(section)
     const bubbles = element('div', '', 'bubbles')
     bubbles.append(...items.map(createBubble))
     totals.append(createScore(`전공 ${section}`, items, 'score'), bubbles)
@@ -311,10 +319,29 @@ function renderTotals() {
   dockScore.replaceChildren(...createScore(label, questions, '').childNodes)
 }
 
+function createRubricList(question: Question, decisions: Decision[]) {
+  const list = element('ul', '', 'rubric')
+  for (const { criterion, met, evidence, reason } of decisions) {
+    const { requirement, points } = question.rubric[criterion - 1]
+    const row = element('li')
+    const verdict = element('span', '', 'verdict')
+    verdict.setAttribute('role', 'img')
+    verdict.setAttribute('aria-label', met ? '정답' : '오답')
+    verdict.append(createMark(met ? 'circle' : 'slash'))
+    const body = element('div')
+    body.append(
+      element('p', requirement),
+      element('p', evidence ? `답안의 “${evidence}”: ${reason}` : reason, 'reason'),
+    )
+    row.append(verdict, body, element('span', `${format.format(met ? points : 0)} / ${format.format(points)}점`, 'criterion-points'))
+    list.append(row)
+  }
+  return list
+}
+
 function render() {
   const busy = Boolean(operation)
   const canGrade = (question: Question) => !busy && (Boolean(model) || isBlank(question))
-  const entered = questions.filter(question => !isBlank(question))
   const pending = questions.filter(question => !isComplete(question))
   const available = pending.filter(canGrade)
   gradeButton.disabled = available.length === 0
@@ -327,10 +354,11 @@ function render() {
       ? `AI 채점이 필요한 문항 ${pending.length - available.length}개`
       : !started ? '공란은 0점으로 채점합니다.' : ''
   for (const section of sections) {
-    const count = entered.filter(question => question.paper === section).length
-    const label = `${count}/${questions.filter(question => question.paper === section).length} 작성`
-    get(`section-${section}`).querySelector('.section-count')!.textContent = label
-    get(`section-${section}`).setAttribute('aria-description', label)
+    const items = questionsIn(section)
+    const label = `${items.filter(question => !isBlank(question)).length}/${items.length} 작성`
+    const button = get(`section-${section}`)
+    button.querySelector('.section-count')!.textContent = label
+    button.setAttribute('aria-description', label)
   }
   prepareButton.hidden = Boolean(model) || !canPrepare || preparingModel
   prepareButton.textContent = cachedModel ? '저장된 모델 불러오기' : `AI 채점 준비 · 약 ${modelSize}`
@@ -362,22 +390,7 @@ function render() {
     if (!started) continue
     if (grade && isComplete(question)) label.append(createEarnedScore(grade.score, question.points, blank))
     if (grade && !blank) {
-      const list = element('ul', '', 'rubric')
-      for (const decision of grade.decisions) {
-        const criterion = question.rubric[decision.criterion - 1]
-        const row = element('li', '', decision.met ? 'met' : 'unmet')
-        const verdict = element('span', '', 'verdict')
-        verdict.setAttribute('role', 'img')
-        verdict.setAttribute('aria-label', decision.met ? '정답' : '오답')
-        verdict.append(createMark(decision.met ? 'circle' : 'slash'))
-        const body = element('div')
-        body.append(element('p', criterion.requirement))
-        const { evidence, reason } = decision
-        body.append(element('p', evidence ? `답안의 “${evidence}”: ${reason}` : reason, 'reason'))
-        row.append(verdict, body, element('span', `${format.format(decision.met ? criterion.points : 0)} / ${format.format(criterion.points)}점`, 'criterion-points'))
-        list.append(row)
-      }
-      result.append(list)
+      result.append(createRubricList(question, grade.decisions))
     }
     if (!blank && !isComplete(question)) {
       const pending = question.rubric.length - (grade?.decisions.length ?? 0)
@@ -394,30 +407,16 @@ function render() {
 const withoutModelMessage = '이 브라우저에서는 AI 채점을 쓸 수 없습니다. 최신 크롬이나 사파리에서 열어 주세요.'
 
 async function checkModel() {
-  if (!isSecureContext) {
-    modelStatus.textContent = withoutModelMessage
-    return
-  }
   // 실행 엔진의 JSPI 빌드가 쓰는 기능
-  if (!navigator.gpu || !('Suspending' in WebAssembly)) {
-    modelStatus.textContent = withoutModelMessage
-    return
-  }
-  try {
-    canPrepare = Boolean(await navigator.gpu.requestAdapter())
-  } catch {
-    modelStatus.textContent = withoutModelMessage
-    return
-  }
+  const hasJspi = 'Suspending' in WebAssembly
+  canPrepare = hasJspi && Boolean(await navigator.gpu?.requestAdapter().catch(() => null))
   if (!canPrepare) {
     modelStatus.textContent = withoutModelMessage
     return
   }
   try {
     cachedModel = await isModelStored()
-    modelStatus.textContent = cachedModel
-      ? '저장된 AI 모델이 있습니다.'
-      : ''
+    modelStatus.textContent = cachedModel ? '저장된 AI 모델이 있습니다.' : ''
   } catch {
     modelStatus.textContent = '저장된 모델 파일을 확인할 수 없습니다.'
   }
@@ -462,8 +461,8 @@ async function gradeQuestions(selected: Question[]) {
       render()
     }
     runStatus.textContent = controller.signal.aborted ? '채점을 중단했습니다.'
-    : !model && selected.some(question => !isComplete(question)) ? 'AI 없이 채점할 수 있는 문항을 채점했습니다.'
-          : '채점을 완료했습니다.'
+      : !model && selected.some(question => !isComplete(question)) ? 'AI 없이 채점할 수 있는 문항을 채점했습니다.'
+        : '채점을 완료했습니다.'
   } catch (error) {
     if (!(error instanceof GraderStoppedError)) throw error
     model = undefined
@@ -525,9 +524,6 @@ render()
 let savedPosition = ''
 try { savedPosition = localStorage.getItem(positionKey) ?? '' } catch { /* Storage is optional. */ }
 const hashPosition = () => location.hash.slice(1)
-const restorePosition = hashPosition() || savedPosition
-if (!revealPosition(restorePosition) && savedPosition) {
-  revealPosition(savedPosition)
-}
+if (!revealPosition(hashPosition())) revealPosition(savedPosition)
 window.addEventListener('hashchange', () => revealPosition(hashPosition(), true))
 void checkModel()

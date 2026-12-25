@@ -1,4 +1,5 @@
 import type { Question } from './domain.ts'
+import { questionId } from './draft.ts'
 
 /** 모든 문항이 함께 쓰는 지시문. 답의 종류에 따라 하나를 고른다. */
 export const instructions = {
@@ -22,12 +23,12 @@ export type Prompt = {
 /** Question.rubric과 순서와 길이가 같다. */
 export async function loadPrompts(question: Question): Promise<Prompt[]> {
   const { default: prompts } = await import('./prompts/2027-informatics-computer.json')
-  return question.rubric.map((_, index) =>
-    (prompts as Record<string, Prompt>)[`${question.paper}-${question.number}-${index + 1}`])
+  return question.rubric.map((_, index) => (prompts as Record<string, Prompt>)[`${questionId(question)}-${index + 1}`])
 }
 
-export async function drawingPrompt(): Promise<{ question: string; promptVectors: Float32Array }> {
-  const { default: { question, promptVectors } } = await import('./prompts/2027-informatics-computer-drawing.json')
-  const bytes = Uint8Array.from(atob(promptVectors), character => character.charCodeAt(0))
-  return { question, promptVectors: new Float32Array(bytes.buffer) }
+export async function drawingPrompt(question: Question, criterion: number) {
+  const { default: prompts } = await import('./prompts/2027-informatics-computer-drawing.json')
+  const prompt = (prompts as Record<string, { question: string; promptVectors: string }>)[`${questionId(question)}-${criterion}`]
+  const bytes = Uint8Array.from(atob(prompt.promptVectors), character => character.charCodeAt(0))
+  return { question: prompt.question, promptVectors: new Float32Array(bytes.buffer) }
 }

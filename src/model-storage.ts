@@ -80,8 +80,12 @@ async function download(target: WritableFile, path: string, progress: (received:
 // TODO: 예전 버전으로 모델을 받은 브라우저가 없어지면 지운다.
 /** 예전 버전이 Cache API에 저장한 모델과 실행 엔진을 지운다. */
 export async function deleteOldModels(): Promise<void> {
+  // 이미 저장된 주소이므로, 지금 쓰는 모델이 바뀌어도 따라 바뀌지 않게 그대로 적는다.
+  const oldModel = '/onnx-community/Qwen3.5-0.8B-ONNX-OPT/resolve/9a4c21d8f724176b0a7edaaed36303044451886e/onnx'
   const oldFiles = [
-    ...modelDataFiles.map(({ path }) => `/${modelId}/resolve/${modelOptions.revision}/onnx/${path}`),
+    `${oldModel}/embed_tokens_q4.onnx_data`,
+    `${oldModel}/vision_encoder_q4.onnx_data`,
+    `${oldModel}/decoder_model_merged_q4.onnx_data`,
     '/ort-wasm-simd-threaded.asyncify.',
     '/LFM2.5-350M-q4f32_1-MLC/',
   ]

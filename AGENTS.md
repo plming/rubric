@@ -31,7 +31,7 @@
 - 글과 그림을 모두 Qwen3.5 0.8B 하나로 채점한다. 모델은 `{"isCorrect":` 다음에 true와 false 중 무엇을 낼지 답한다. 답안과 기준은 브라우저에서 처리하며 외부 채점 API 연동이나 런타임 서버 의존성을 추가하지 않는다. [모델 파일](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX-OPT)
 - `src/prompts/2027-informatics-computer-drawing.json`의 `promptVectors`는 OR 게이트 그림을 채점하도록 학습한 프롬프트 벡터다. 모델 파일의 종류(`dtype`), 질문, 그림을 만드는 방법(`renderForModel`)을 바꾸면 다시 학습해야 한다. 학습에는 [DLC-OD](https://doi.org/10.5281/zenodo.22553254)(CC BY 4.0)의 손그림 게이트, [EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset)의 손글씨, 코드로 그린 게이트를 썼다.
 - AI는 부분점수마다 정답 또는 오답을 판정한다. 답이 빈 부분점수는 모델에 묻지 않고 오답으로 한다. 스크롤 중에는 다음 부분점수의 채점을 늦춘다. 문항 단위로 결과를 화면에 반영하고, 채점 종료나 페이지 이탈 시 변경된 결과를 저장한다.
-- 전공 B 2번의 논리 게이트처럼 그림으로 답하는 부분점수는 `rubric`에 `isDrawing`을 적는다. 그린 것이 없으면 글 답안으로 채점한다.
+- 전공 B 2번의 논리 게이트처럼 그림으로 답하는 부분점수는 `rubric`에 `isDrawing`을 적고, 그 부분점수의 질문과 `promptVectors`를 `src/prompts/2027-informatics-computer-drawing.json`에 넣는다. 그린 것이 없으면 글 답안으로 채점한다.
 
 ## 디자인 기준
 

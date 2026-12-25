@@ -15,7 +15,7 @@ export function scoreDecisions(question: Question, decisions: Decision[]): Grade
 export async function gradeCriterion(grader: Grader, question: Question, criterion: number,
   { text, drawing }: Answer): Promise<Decision> {
   if (question.rubric[criterion - 1].isDrawing && drawing) {
-    const met = await grader.grade({ kind: 'drawing', image: renderForModel(drawing), ...await drawingPrompt() })
+    const met = await grader.grade({ kind: 'drawing', image: renderForModel(drawing), ...await drawingPrompt(question, criterion) })
     return { criterion, met, evidence: '', reason: met ? '그림이 기준과 일치한다고 판정했습니다.' : '그림이 기준과 다르다고 판정했습니다.' }
   }
   const prompts = await loadPrompts(question)

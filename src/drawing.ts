@@ -1,12 +1,13 @@
 import type { Stroke } from './domain.ts'
 
 /** 그림 칸의 너비를 1로 볼 때의 높이 */
-export const drawingHeight = 0.6
+const drawingHeight = 0.6
 
 export function createDrawingBoard(strokes: Stroke[], name: string, change: (strokes: Stroke[]) => void) {
   const canvas = document.createElement('canvas')
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', name)
+  canvas.style.aspectRatio = String(1 / drawingHeight)
   const undo = document.createElement('button')
   undo.type = 'button'
   undo.textContent = '되돌리기'
@@ -28,9 +29,15 @@ export function createDrawingBoard(strokes: Stroke[], name: string, change: (str
     hint.hidden = Boolean(strokes.length || current)
     const width = Math.round(canvas.clientWidth * devicePixelRatio)
     if (!width) return
-    canvas.width = width
-    canvas.height = Math.round(width * drawingHeight)
+    const height = Math.round(width * drawingHeight)
     const context = canvas.getContext('2d')!
+    // 크기를 다시 정하면 메모리도 새로 잡으므로, 크기가 바뀌지 않으면 지우기만 한다.
+    if (canvas.width === width && canvas.height === height) {
+      context.clearRect(0, 0, width, height)
+    } else {
+      canvas.width = width
+      canvas.height = height
+    }
     context.strokeStyle = getComputedStyle(canvas).color
     drawStrokes(context, current ? [...strokes, current] : strokes, width, 0, 0, 2.5 * devicePixelRatio)
   }
@@ -74,7 +81,7 @@ export function createDrawingBoard(strokes: Stroke[], name: string, change: (str
   }
 }
 
-export function drawStrokes(
+function drawStrokes(
   context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   strokes: Stroke[], scale: number, offsetX: number, offsetY: number, lineWidth: number,
 ) {
