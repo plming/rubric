@@ -16,14 +16,10 @@ function answerSignature(id: QuestionId, answers: Answers, drawings: Drawings): 
   return (answers[id] ?? '') + (drawing ? JSON.stringify(drawing) : '')
 }
 
-function readBuckets(storage: Storage): Record<string, unknown> {
-  const data: unknown = JSON.parse(storage.getItem(key) ?? '{}')
-  return isRecord(data) ? data : {}
-}
-
 export function restoreResults(storage: Storage, questions: Question[], answers: Answers,
   drawings: Drawings) {
-  const entry = readBuckets(storage).default
+  const data: unknown = JSON.parse(storage.getItem(key) ?? '{}')
+  const entry = isRecord(data) ? data.default : undefined
   const restored = new Map<QuestionId, Grade>()
   if (!isRecord(entry) || signature(questions) !== entry.rubric || !isRecord(entry.items)) return restored
   for (const question of questions) {
@@ -45,12 +41,12 @@ export function restoreResults(storage: Storage, questions: Question[], answers:
 
 export function saveResults(storage: Storage, questions: Question[], answers: Answers,
   drawings: Drawings, grades: Map<QuestionId, Grade>) {
-  const stored = readBuckets(storage)
-  stored.default = {
-    rubric: signature(questions),
-    items: Object.fromEntries([...grades].map(([id, grade]) => [
-      id, { answer: answerSignature(id, answers, drawings), decisions: grade.decisions },
-    ])),
-  }
-  storage.setItem(key, JSON.stringify(stored))
+  storage.setItem(key, JSON.stringify({
+    default: {
+      rubric: signature(questions),
+      items: Object.fromEntries([...grades].map(([id, grade]) => [
+        id, { answer: answerSignature(id, answers, drawings), decisions: grade.decisions },
+      ])),
+    },
+  }))
 }

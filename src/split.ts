@@ -170,7 +170,7 @@ function splitByFirstWord(text: string, labels: string[]) {
   const pieces: string[] = []
   const add = (part: string, count: number) => {
     const divided = part.trim() ? divideInto(part, count) : undefined
-    if (divided?.length !== count) return false
+    if (!divided) return false
     pieces.push(...divided)
     return true
   }
@@ -221,7 +221,7 @@ function splitBySymbols(text: string, symbols: (string | undefined)[]) {
       .every(([indexes, part]) => {
         if (!indexes.length) return true
         const parts = divideInto(part, indexes.length)
-        if (parts?.length !== indexes.length) return false
+        if (!parts) return false
         for (const [order, index] of indexes.entries()) pieces[index] = parts[order]
         return true
       })
@@ -235,22 +235,14 @@ function splitBySeparators(answer: string, labels: string[]) {
   const count = labels.length
   const symbols = labels.map(symbolOf)
   const named = symbols.filter(symbol => symbol !== undefined)
-  let pieces: string[] | undefined
-  if (named.length) {
-    pieces = splitBySymbols(text, symbols)
-    if (!pieces) {
-      const marks = new RegExp(`(?<![가-힣A-Za-z0-9>])(?<![ㄱ-ㅎ]-)(?:${named.join('|')})(?!\\s*->)[:.)=]?\\s+`, 'gu')
-      const divided = divideInto(text.replace(marks, '\n').trim(), count)
-      if (divided?.length === count) pieces = divided
-    }
-  } else {
-    pieces = splitByOneSeparator(text, count) ?? splitByEnumeration(text, count) ?? splitByFirstWord(text, labels)
-  }
-  pieces ??= divideInto(text, count)
-  return pieces?.length === count ? pieces.map(cleanPiece) : undefined
+  const marks = new RegExp(`(?<![가-힣A-Za-z0-9>])(?<![ㄱ-ㅎ]-)(?:${named.join('|')})(?!\\s*->)[:.)=]?\\s+`, 'gu')
+  const pieces = named.length
+    ? splitBySymbols(text, symbols) ?? divideInto(text.replace(marks, '\n').trim(), count)
+    : splitByOneSeparator(text, count) ?? splitByEnumeration(text, count) ?? splitByFirstWord(text, labels)
+  return (pieces ?? divideInto(text, count))?.map(cleanPiece)
 }
 
-const afterLabel = '(?:에는|에서|[은는](?=\\s))?\\s*(?:(?:[:=.)]|->|→|-(?=\\s|$))\\s*)?'
+const afterLabel = '(?:에는|에서|[은는](?=\\s))?\\s*(?:(?:[:=.)]|->|-(?=\\s|$))\\s*)?'
 
 /** 항목 이름의 정규식. 이름 끝의 "설명"은 써도 되고 안 써도 된다. */
 function labelPattern(label: string) {
@@ -272,7 +264,7 @@ function cut(text: string, found: Map<number, RegExpExecArray>, count: number) {
 /** 항목 이름이 모두 나오면 그 앞에서 자른다. 순서가 바뀌어도 된다. 기호만 있는 항목은 일부만 써도 된다. */
 function splitByLabels(text: string, labels: string[]) {
   const find = (label: string, from = 0) => search(
-    `(?:^|(?<=[\\s,./;]))[(]?${labelPattern(label)}(?![A-Za-z0-9가-힣ㄱ-ㅎ]*[\\[(])(?!\\s*->\\s*[ㄱ-ㅎa-d](?![a-z]))(?!-[ㄱ-ㅎa-d](?![a-z]))(?:(?=[\\s:=.)→\\-]|$)|(?=[은는]\\s|에는|에서))${afterLabel}`,
+    `(?:^|(?<=[\\s,./;]))[(]?${labelPattern(label)}(?![A-Za-z0-9가-힣ㄱ-ㅎ]*[\\[(])(?!\\s*->\\s*[ㄱ-ㅎa-d](?![a-z]))(?!-[ㄱ-ㅎa-d](?![a-z]))(?:(?=[\\s:=.)\\-]|$)|(?=[은는]\\s|에는|에서))${afterLabel}`,
     text, from, 'i')
   const inOrder = new Map<number, RegExpExecArray>()
   let from = 0
