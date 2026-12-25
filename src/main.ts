@@ -289,7 +289,7 @@ function createScore(label: string, items: Question[], className: string) {
   row.append(
     element('span', label, 'score-label'),
     element('strong', graded.length ? format.format(score) : '', 'score-value'),
-    element('span', `/ ${points}점`, 'score-points'),
+    element('span', graded.length ? `/ ${points}점` : `${points}점`, 'score-points'),
   )
   return row
 }
@@ -302,13 +302,14 @@ function renderTotals() {
 
   const label = started && pending.length ? '지금까지' : '총점'
   totals.replaceChildren(createScore(label, questions, 'score score-total'))
+  const pendingNotice = element('p', '', 'pending-notice')
   if (started && pending.length) {
     const pendingPoints = pending
       .flatMap(question => question.rubric.slice(grades.get(questionId(question))?.decisions.length ?? 0))
       .reduce((sum, criterion) => sum + criterion.points, 0)
-    const link = element('a', `${pending.length}문항 ${format.format(pendingPoints)}점은 채점 전입니다`, 'pending-link')
+    const link = element('a', `${pending.length}문항 ${format.format(pendingPoints)}점은 채점 전입니다`)
     link.href = `#answer-${questionId(pending[0])}`
-    totals.append(link)
+    pendingNotice.append(link)
   }
   for (const section of sections) {
     const items = questionsIn(section)
@@ -316,6 +317,7 @@ function renderTotals() {
     bubbles.append(...items.map(createBubble))
     totals.append(createScore(`전공 ${section}`, items, 'score'), bubbles)
   }
+  totals.append(pendingNotice)
   document.body.classList.toggle('graded', started)
   dockScore.hidden = !started
   dockScore.replaceChildren(...createScore(label, questions, '').childNodes)

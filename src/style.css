@@ -271,33 +271,25 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .score-total { margin-top: 0; padding-bottom: .35rem; border-bottom: 2px solid var(--ink); }
 .score-total .score-label, .score-total .score-points { font-size: 1.15rem; }
 .score-total .score-value { font-size: 4.6rem; line-height: .85; }
-.pending-link { display: block; margin-top: .5rem; font-size: .92rem; }
+/* 채점 상태에 따라 점수표의 높이가 바뀌지 않도록 점수와 안내가 들어갈 자리를 비워 둔다. */
+.score-value:empty::before { content: "0"; visibility: hidden; }
+.pending-notice { min-height: 1.55em; margin-top: .5rem; font-size: .92rem; }
 
 .bubbles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .25rem 0; margin-top: .4rem; }
 .bubble {
   position: relative;
   height: 2.5rem;
   z-index: 0;
-  font-size: .82rem;
-  font-weight: 700;
+  color: #73757e;
   line-height: 1;
   text-decoration: none;
 }
-.bubble::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  z-index: -1;
-  width: 1.625rem;
-  height: 1.625rem;
-  border: 1.5px solid #85878f;
-  border-radius: 50%;
-}
-.bubble:hover::before { border-color: var(--ink); }
-.bubble.filled { color: #fff; }
-.bubble.filled::before { background: var(--ink); border-color: var(--ink); }
+.bubble:hover { text-decoration: underline; }
+.bubble.filled { color: var(--ink); font-weight: 700; }
 .bubble .mark { position: absolute; inset: 0; margin: auto; z-index: -1; width: 2.4rem; height: 2.4rem; }
+/* 세모 안에서 숫자가 선에 닿지 않도록 작게, 아래쪽에 놓는다. */
+.bubble:has(.mark-triangle) { padding-top: .45rem; font-size: .8rem; letter-spacing: -.04em; }
+.bubble .mark-triangle { inset: -.15rem -1rem; width: 2.8rem; height: 2.8rem; }
 
 .notice { margin-top: .75rem; color: var(--ink-soft); font-size: .85rem; word-break: keep-all; }
 .status:empty { display: none; }
