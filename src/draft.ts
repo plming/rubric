@@ -1,4 +1,4 @@
-import type { Question } from './domain.ts'
+import type { Question, Stroke } from './domain.ts'
 import { exam } from './exam.ts'
 import { isRecord } from './is-record.ts'
 
@@ -9,6 +9,8 @@ export function questionId(question: Question): QuestionId {
 }
 
 export type Answers = Partial<Record<QuestionId, string>>
+export type Drawings = Partial<Record<QuestionId, Stroke[]>>
+const drawingsKey = `self-grading:${exam.schoolYear}:${exam.subject}:drawings:v1`
 const draftKey = `self-grading:${exam.schoolYear}:${exam.subject}:answers:v1`
 
 export function readDraft(storage: Storage): Answers {
@@ -25,4 +27,12 @@ export function readDraft(storage: Storage): Answers {
 
 export function saveDraft(storage: Storage, answers: Answers) {
   storage.setItem(draftKey, JSON.stringify(answers))
+}
+
+export function readDrawings(storage: Storage): Drawings {
+  return JSON.parse(storage.getItem(drawingsKey) ?? '{}')
+}
+
+export function saveDrawings(storage: Storage, drawings: Drawings) {
+  storage.setItem(drawingsKey, JSON.stringify(drawings))
 }

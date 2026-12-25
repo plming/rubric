@@ -1,5 +1,5 @@
 import type { Exam } from './domain.ts'
-import data from './exams/2027-information-computer.json'
+import data from './exams/2027-informatics-computer.json'
 
 export const exam = data as Exam
 
