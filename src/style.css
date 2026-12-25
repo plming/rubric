@@ -182,6 +182,7 @@ button.primary:not(:disabled):hover { background: #b51d16; }
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  padding-block: .5rem;
   background: var(--paper-tint);
   border-right: 1px solid var(--paper-line);
   white-space: nowrap;
@@ -227,6 +228,7 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .drawing-board button { position: absolute; top: .5rem; right: .5rem; }
 
 .item-result {
+  grid-column: 1 / -1;
   position: relative;
   padding: .25rem .75rem;
   border-top: 1px solid var(--paper-line);
@@ -302,7 +304,9 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .run-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .run-actions button { flex: 1 1 100%; }
 .dock-score { display: none; }
-progress { width: 100%; accent-color: var(--ink); }
+.download { display: flex; align-items: center; gap: .6rem; }
+#download-percent { font-size: .92rem; font-variant-numeric: tabular-nums; }
+progress { flex: 1; min-width: 0; accent-color: var(--ink); }
 
 @media (min-width: 56.01rem) and (min-height: 44rem) {
   .sidebar { position: sticky; top: 1rem; }
