@@ -1,7 +1,7 @@
 import type { Answer, Question } from './domain.ts'
 import { renderForModel } from './drawing.ts'
 import type { Grader } from './grader.ts'
-import { drawingPrompt, loadPrompts } from './prompt.ts'
+import { drawingPrompt, instructions, loadPrompts } from './prompt.ts'
 import { splitAnswer } from './split.ts'
 
 export type Decision = { criterion: number; met: boolean; evidence: string; reason: string }
@@ -25,7 +25,10 @@ export async function gradeCriterion(grader: Grader, question: Question, criteri
   const parts = splitAnswer(text, written)
   const part = parts ? parts[written.indexOf(prompt)] : text
   if (!part) return { criterion, met: false, evidence: '', reason: '이 기준에 해당하는 답을 찾지 못했습니다.' }
-  const { instruction } = prompt
-  const met = await grader.grade({ kind: 'text', instruction, question: prompt.question.replace('{text}', () => part) })
+  const met = await grader.grade({
+    kind: 'text',
+    instruction: instructions[prompt.answerType],
+    question: prompt.question.replace('{text}', () => part),
+  })
   return { criterion, met, evidence: part, reason: met ? '기준과 일치한다고 판정했습니다.' : '기준과 다르다고 판정했습니다.' }
 }
