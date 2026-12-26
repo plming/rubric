@@ -40,6 +40,7 @@
 ## 디자인 기준
 
 - 검은색은 응시생이 쓴 것(답안, 마킹), 빨간색은 rubric이 하는 일(채점 버튼, 점수, 채점 표시)에만 쓴다. 분홍·보라·주황·파랑은 답안지 쪽마다 다른 인쇄색이다.
+- 다크 모드는 기기 설정을 따른다. 색은 `src/style.css`의 변수로만 쓰고, 변수를 더하거나 바꿀 때는 `prefers-color-scheme: dark`의 값도 함께 정한다. 다크 모드에서는 검은색 대신 밝은 회색이 응시생이 쓴 것이다. 화면 바탕색(`--paper`)을 바꾸면 `index.html`의 `theme-color`도, 로고를 바꾸면 `public/logo-dark.svg`도 함께 바꾼다.
 - 글꼴은 외부 CDN 없이 `src/fonts.css`에서 빌드에 포함한다. 화면과 답안지는 Gothic A1, 답안은 나눔명조, 코드나 식을 쓰는 문항의 답안은 IBM Plex Mono, 점수는 Nanum Pen Script이다.
 
 ## 변경 후 확인
