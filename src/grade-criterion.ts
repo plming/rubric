@@ -3,14 +3,14 @@ import { renderForModel } from './drawing.ts'
 import type { Grader } from './grader.ts'
 import { drawingPrompt, instructions, loadPrompt } from './prompt.ts'
 
-export async function gradeCriterion(grader: Grader, question: Question, criterion: number,
+export async function gradeCriterion(grader: Grader, question: Question, criterionNumber: number,
   { text, drawing }: Answer): Promise<CriterionGradingResult> {
-  if (question.rubric[criterion - 1].isDrawing && drawing) {
-    const isCorrect = await grader.grade({ kind: 'drawing', image: renderForModel(drawing), ...await drawingPrompt(question, criterion) })
+  if (question.rubric[criterionNumber - 1].isDrawing && drawing) {
+    const isCorrect = await grader.grade({ kind: 'drawing', image: renderForModel(drawing), ...await drawingPrompt(question, criterionNumber) })
     return isCorrect ? { isCorrect } : { isCorrect, reason: '그림이 기준과 다르다고 판정했습니다.' }
   }
   if (!text.trim()) return { isCorrect: false, reason: '답안을 글로 작성하지 않았습니다.' }
-  const prompt = await loadPrompt(question, criterion)
+  const prompt = await loadPrompt(question, criterionNumber)
   const isCorrect = await grader.grade({
     kind: 'text',
     instruction: instructions[prompt.answerType],
