@@ -1,38 +1,19 @@
-import type { Question, Stroke } from './domain.ts'
+import type { Answer } from './domain.ts'
 import { exam } from './exam.ts'
-import { isRecord } from './is-record.ts'
 
-export type QuestionId = `${Question['paper']}-${number}`
+const key = `self-grading:${exam.schoolYear}:${exam.subject}:answers:v2`
+/** 모델이나 프롬프트를 바꾸면 올린다. 답안은 남고 옛 채점 결과만 버려진다. */
+const gradingVersion = 1
+const gradedWith = JSON.stringify([gradingVersion, exam.questions])
 
-export function questionId(question: Question): QuestionId {
-  return `${question.paper}-${question.number}`
+export function readAnswers(): Answer[] {
+  const stored = localStorage.getItem(key)
+  if (!stored) return []
+  const data = JSON.parse(stored) as { gradedWith: string; answers: Answer[] }
+  if (data.gradedWith === gradedWith) return data.answers
+  return data.answers.map(answer => ({ ...answer, gradingResults: undefined }))
 }
 
-export type Answers = Partial<Record<QuestionId, string>>
-export type Drawings = Partial<Record<QuestionId, Stroke[]>>
-const drawingsKey = `self-grading:${exam.schoolYear}:${exam.subject}:drawings:v1`
-const draftKey = `self-grading:${exam.schoolYear}:${exam.subject}:answers:v1`
-
-export function readDraft(storage: Storage): Answers {
-  const data: unknown = JSON.parse(storage.getItem(draftKey) ?? '{}')
-  const answers: Answers = {}
-  if (isRecord(data)) {
-    for (const question of exam.questions) {
-      const id = questionId(question)
-      if (typeof data[id] === 'string') answers[id] = data[id]
-    }
-  }
-  return answers
-}
-
-export function saveDraft(storage: Storage, answers: Answers) {
-  storage.setItem(draftKey, JSON.stringify(answers))
-}
-
-export function readDrawings(storage: Storage): Drawings {
-  return JSON.parse(storage.getItem(drawingsKey) ?? '{}')
-}
-
-export function saveDrawings(storage: Storage, drawings: Drawings) {
-  storage.setItem(drawingsKey, JSON.stringify(drawings))
+export function saveAnswers(answers: Answer[]) {
+  localStorage.setItem(key, JSON.stringify({ gradedWith, answers }))
 }

@@ -34,6 +34,10 @@ export type CriterionGradingResult =
   | { isCorrect: true }
   | { isCorrect: false; reason: string }
 
+export function findAnswer(answers: Answer[], { paper, number }: Question): Answer | undefined {
+  return answers.find(answer => answer.paper === paper && answer.number === number)
+}
+
 export function calculateQuestionScore(question: Question, gradingResults: CriterionGradingResult[]): number {
   return question.rubric
     .filter((_, index) => gradingResults[index].isCorrect)
@@ -45,7 +49,7 @@ export function calculatePaperScore(exam: Exam, answers: Answer[], paper: 'A' | 
   for (const question of exam.questions) {
     if (question.paper !== paper) continue
 
-    const answer = answers.find(answer => answer.paper === paper && answer.number === question.number)
+    const answer = findAnswer(answers, question)
     if (answer?.gradingResults) {
       score += calculateQuestionScore(question, answer.gradingResults)
     }
