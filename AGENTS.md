@@ -1,32 +1,40 @@
 # AGENTS.md
 
-2027학년도 중등 임용 정보·컴퓨터 전공 A·B 답안을 브라우저 안에서 AI로 채점하는 정적 사이트다. 답안을 서버로 보내지 않는 것이 핵심이므로 외부 채점 API나 서버를 추가하지 않는다.
+This file provides guidance to coding agents when working with code in this repository.
 
-이 파일에는 여러 파일을 함께 읽어야 알 수 있는 구조와, 코드에 드러나지 않는 이유만 적는다. 기능을 바꿨다고 설명을 덧붙이지 않고, 적힌 내용이 틀리게 됐을 때 고친다.
+2027학년도 중등 임용 정보·컴퓨터 전공 A·B 답안을 브라우저 안에서 AI 모델로 가채점하는 정적 웹앱이다(React, Vite, TypeScript). 서버가 없고, 답안을 기기 밖으로 보내지 않는다고 화면에서 약속한다.
 
 ## 명령
 
-- `npm run dev`: 개발 서버
-- `npm run build`: 타입 검사와 빌드. 테스트와 린터는 없어 자동 검사는 이것뿐이다.
-- `main`에 푸시하면 GitHub Pages에 바로 배포된다.
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm run build      # typecheck 후 dist/에 빌드
+npm run preview    # 빌드 결과 확인
+```
 
-## 구조
+테스트와 린터는 없다. `main`에 푸시하면 GitHub Pages에 바로 배포된다(`.github/workflows/deploy.yml`).
 
-채점은 문항이 아니라 부분점수(`rubric`의 항목) 하나씩 한다. `App.tsx`가 순서대로 `gradeCriterion`을 부르고, 워커의 모델이 `{"isCorrect":` 다음에 `true`와 `false` 중 무엇을 낼지 읽는다. 점수는 저장하지 않고 이 결과로 계산한다.
+## 채점 흐름
 
-시험 데이터는 세 곳이 순서로 묶여 있다. `src/exams/`의 `rubric` 순서, `src/prompts/`의 키(`A-5-2`는 전공 A 5번의 두 번째 부분점수), 저장된 `gradingResults`의 순서가 같아야 한다. 부분점수를 더하거나 순서를 바꾸면 프롬프트의 키도 함께 바꾼다. 화면에 보이는 기준은 `exams`에, 모델이 받는 정답은 `prompts`에 따로 있어 정답을 고칠 때는 둘 다 고친다.
+`App.tsx`가 답안, 모델, 채점 상태를 모두 갖고 문항의 부분점수 기준을 하나씩 차례로 채점한다.
 
-채점 결과는 답안(`Answer`) 안에 있어 답안을 고치면 사라진다. 시험 데이터가 바뀌면 저장된 결과도 저절로 버려지지만, 모델이나 프롬프트를 바꿨을 때는 `draft.ts`의 `gradingVersion`을 직접 올려야 한다.
+1. `grade-criterion.ts`가 기준에 맞는 프롬프트를 골라 요청을 만든다.
+2. `grader.ts`가 요청을 Web Worker로 보낸다. 오류가 나면 워커를 끝내고 `GraderStoppedError`를 던지며, 다시 채점하려면 모델을 새로 불러와야 한다.
+3. `grader.worker.ts`가 Transformers.js(WebGPU)로 모델을 돌린다. 문장을 생성하지 않고 `{"isCorrect":` 다음에 올 `true`와 `false`의 logit만 비교한다. 따라서 틀린 이유는 모델이 아니라 `grade-criterion.ts`의 고정 문구다.
 
-## 주의할 점
+그림 답안은 획 좌표로 저장하고, 채점할 때 `renderForModel`이 이미지로 바꾼다. 그림 프롬프트의 `promptVectors`는 학습한 임베딩을 base64로 적은 것으로, 워커가 이미지 뒤에 끼워 넣는다. 이를 만드는 학습 코드는 이 저장소에 없다.
 
-- 모델 가중치를 통째로 메모리에 올리면 아이폰 Safari가 페이지를 종료한다. 그래서 받는 대로 브라우저 저장 공간(OPFS)에 쓰고, 필요한 부분만 읽는 ONNX Runtime의 JSPI 빌드를 쓴다.
-- 그림 채점의 `promptVectors`는 따로 학습한 값이다. 모델 파일의 `dtype`, 그림 질문, `renderForModel`을 바꾸면 다시 학습해야 한다. 학습 데이터: [DLC-OD](https://doi.org/10.5281/zenodo.22553254)(CC BY 4.0), [EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset), 코드로 그린 게이트.
-- 채점 기준은 공개 문제지([전공 A](https://cdn.kice.re.kr/27middle-im/27middle-im_22_2a.pdf), [전공 B](https://cdn.kice.re.kr/27middle-im/27middle-im_22_3b.pdf))를 직접 풀어 만든 비공식 가답안이다.
-- 실제 채점은 WebGPU와 JSPI를 지원하는 브라우저(Chrome 137, Safari 27 이상)에서만 된다. 확인하지 못했으면 그렇다고 밝힌다.
+모델과 화면이 같은 GPU를 쓰므로 `scroll.ts`가 스크롤하는 동안 다음 채점을 미룬다.
 
-## 화면
+## 함께 바꿔야 하는 것
 
-- 검은색은 응시생이 쓴 것, 빨간색은 rubric이 하는 일(채점 버튼, 점수, 채점 표시)에만 쓴다. 답안지 쪽마다 다른 색은 실제 답안지의 인쇄색이다.
-- 색 변수를 더하거나 바꾸면 다크 모드 값도 정한다. `--paper`를 바꾸면 `index.html`의 `theme-color`도, 로고를 바꾸면 `logo-dark.svg`도 바꾼다.
-- 문구는 토스의 [라이팅 원칙](https://toss.tech/article/8-writing-principles-of-toss)과 [에러 메시지 원칙](https://toss.tech/article/how-to-write-error-message)을 따라 해요체로 짧게 쓴다. '모델' 대신 'AI'라고 쓰고, 채점하는 버튼은 모두 '채점하기'다. 답안지에 인쇄된 글은 실제 답안지대로 둔다.
+- **채점 기준과 프롬프트**: `src/exams/`의 기준은 화면과 배점에만 쓰이고 모델에는 전달되지 않는다. 모델은 `src/prompts/`의 프롬프트를 보며, 둘은 `전공-문항-기준 순서`(1부터, 예: `A-1-2`) 키로만 이어진다. 기준을 고치거나 순서를 바꾸면 프롬프트도 맞춘다. 키가 빠져도 타입 검사와 빌드는 통과한다.
+- **그림 기준**: `isDrawing`인 기준은 그림용과 글용 프롬프트가 모두 필요하다. 그림이 없으면 글 답안으로 채점한다.
+- **저장된 채점 결과**: 모델이나 프롬프트를 바꾸면 `draft.ts`의 `gradingVersion`을 올려 옛 채점 결과를 버린다. `src/exams/`의 문항이 바뀔 때는 저절로 버려진다.
+- **모델**: `model-files.ts`의 `revision`을 바꾸면 `modelDataFiles`의 경로와 바이트 크기, 화면에 보이는 `modelSize`도 맞춘다. 크기가 다르면 받다 만 파일로 보고 오류를 낸다. `promptVectors`도 지금 모델에 맞춘 값이다.
+
+## 모델 파일과 메모리
+
+아이폰 Safari는 메모리를 많이 쓰는 페이지를 종료한다. 그래서 `model-storage.ts`는 가중치를 받는 대로 OPFS에 쓰고, `vite.config.js`는 ONNX Runtime을 저장된 파일에서 필요한 부분만 읽는 JSPI 빌드로 바꾼다. 가중치 전체를 메모리에 올리는 방식으로 바꾸지 않는다.
