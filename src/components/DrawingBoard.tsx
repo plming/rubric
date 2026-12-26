@@ -83,7 +83,7 @@ export function DrawingBoard({ name, strokes, isReadOnly, onChange }: {
         onPointerUp={finishStroke}
         onPointerCancel={finishStroke}
       />
-      {!strokes.length && !isDrawing && <p>그림은 여기에 그리세요.</p>}
+      {!strokes.length && !isDrawing && <p>여기에 그림을 그려 주세요.</p>}
       {strokes.length > 0 && (
         <button type="button" disabled={isReadOnly} onClick={() => onChange(strokes.slice(0, -1))}>되돌리기</button>
       )}

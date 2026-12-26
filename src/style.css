@@ -327,7 +327,6 @@ textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .grading-actions { margin-top: 1rem; }
 .status { word-break: keep-all; font-size: .92rem; margin-bottom: .5rem; }
 #model-status { color: var(--ink-soft); font-size: .85rem; }
-#grade-hint { margin: .5rem 0 0; color: var(--ink-soft); font-size: .85rem; }
 .run-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .run-actions button { flex: 1 1 100%; }
 .score-toggle { display: none; }
@@ -364,7 +363,7 @@ progress { flex: 1; min-width: 0; accent-color: var(--ink); }
     border-top: 1px solid var(--ink);
   }
   .grading-actions .status { margin-bottom: .4rem; font-size: .85rem; }
-  #run-status:not(:empty) + #model-status, .grading-actions #grade-hint { display: none; }
+  #run-status:not(:empty) + #model-status { display: none; }
   .run-actions { flex-wrap: nowrap; align-items: center; }
   .run-actions button { flex: 1 1 auto; }
   .run-actions .score-toggle {
@@ -417,4 +416,30 @@ progress { flex: 1; min-width: 0; accent-color: var(--ink); }
   @keyframes rise { from { translate: 0 100%; } }
   .earned .mark path { stroke-dasharray: 1; animation: draw .45s ease-out backwards; }
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+
+.prepare-dialog {
+  width: min(24rem, calc(100% - 2rem));
+  border: 0;
+  border-radius: 1rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  word-break: keep-all;
+}
+.prepare-dialog::backdrop { background: rgb(0 0 0 / .4); }
+.prepare-dialog h2 { font-size: 1.25rem; line-height: 1.35; }
+.prepare-dialog p { margin-top: .6rem; color: var(--ink-soft); }
+.dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1.25rem; }
+.dialog-actions button { min-height: 3rem; padding-inline: .5rem; }
+.dialog-actions button:not(.primary) { border-color: transparent; background: var(--paper-shade); }
+@media (max-width: 56rem) {
+  /* 홈 표시줄이 있는 휴대폰에서는 하단 막대의 버튼과 높이를 맞춘다. */
+  .prepare-dialog {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
+    padding-bottom: max(1.25rem, calc(.6rem + env(safe-area-inset-bottom)));
+  }
 }
