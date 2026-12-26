@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { findAnswer, type Answer, type Question } from '../domain.ts'
-import { exam } from '../exam.ts'
+import { findAnswer, type Answer, type Exam, type Question } from '../domain.ts'
 import { TotalScore } from './Score.tsx'
 
 /** 모델 준비와 채점을 실행하는 버튼, 진행 상황. 화면이 좁으면 하단 막대가 된다. */
 export function GradingActions({
-  answers, hasStarted, isModelAvailable, isPreparing, modelMessage, downloadPercent, isGrading, gradingMessage, onGrade, onCancel,
+  exam, answers, hasStarted, isModelAvailable, isPreparing, modelMessage, downloadPercent, isGrading, gradingMessage, onGrade, onCancel,
 }: {
+  exam: Exam
   answers: Answer[]
   hasStarted: boolean
   isModelAvailable: boolean
@@ -54,7 +54,7 @@ export function GradingActions({
       <div className="run-actions">
         <button className="score-toggle" type="button" popoverTarget="scorecard">
           <span className="dock-score">
-            {hasStarted ? <TotalScore answers={answers} hasStarted={hasStarted} /> : '점수표'}
+            {hasStarted ? <TotalScore exam={exam} answers={answers} hasStarted={hasStarted} /> : '점수표'}
           </span>
           <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
         </button>

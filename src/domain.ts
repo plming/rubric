@@ -1,7 +1,22 @@
 export type Exam = {
   schoolYear: number
   subject: string
+  /** 주소와 파일 이름에 쓰는 과목 이름 */
+  subjectId: string
+  answerSheets: { A: AnswerSheet; B: AnswerSheet }
   questions: Question[]
+}
+
+/** 전공 하나의 답안지 양식 */
+export type AnswerSheet = {
+  /** 교시 */
+  period: number
+  /** 기입형 문항 수. 그다음 문항부터 서술형이다. */
+  shortCount: number
+  /** 1쪽에 있는 문항 수 */
+  firstPageCount: number
+  /** 코드나 식을 쓰는 문항 번호 */
+  codeNumbers: number[]
 }
 
 export type Question = {

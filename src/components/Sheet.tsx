@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
-import { answerSheets } from '../answer-sheet.ts'
-import type { Question } from '../domain.ts'
-import { exam } from '../exam.ts'
+import { Link } from 'react-router'
+import type { Exam, Question } from '../domain.ts'
 
 /** 답안지 한 쪽의 양식. 문항 칸은 children으로 받는다. */
-export function Sheet({ paper, page, children }: { paper: Question['paper']; page: number; children: ReactNode }) {
+export function Sheet({ exam, paper, page, children }: {
+  exam: Exam
+  paper: Question['paper']
+  page: number
+  children: ReactNode
+}) {
   const headingId = `heading-${paper}-${page}`
 
   return (
@@ -15,7 +19,7 @@ export function Sheet({ paper, page, children }: { paper: Question['paper']; pag
       aria-labelledby={headingId}
     >
       <header className="sheet-title">
-        <span className="sheet-period">{answerSheets[paper].period}교시</span>
+        <span className="sheet-period">{exam.answerSheets[paper].period}교시</span>
         <h3 id={headingId}>
           <span>{exam.schoolYear}학년도 중등학교교사 임용후보자 선정경쟁시험</span> <strong>제1차 시험 답안지</strong>
         </h3>
@@ -28,14 +32,14 @@ export function Sheet({ paper, page, children }: { paper: Question['paper']; pag
         <nav className="sheet-pages" aria-label={`전공 ${paper} 답안지 쪽 이동`}>
           <span>쪽 번호</span>
           {[1, 2].map(number => (
-            <a
+            <Link
               key={number}
-              href={`#sheet-${paper}-${number}`}
+              to={`?paper=${paper}#sheet-${paper}-${number}`}
               aria-label={`${number}쪽`}
               aria-current={number === page ? 'page' : undefined}
             >
               {number}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="sheet-field">

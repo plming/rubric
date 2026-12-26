@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { answerSheets, isBlank } from '../answer-sheet.ts'
-import { calculateQuestionScore, type Answer, type CriterionGradingResult, type Question } from '../domain.ts'
+import { isBlank } from '../answer-sheet.ts'
+import { calculateQuestionScore, type Answer, type AnswerSheet, type CriterionGradingResult, type Question } from '../domain.ts'
 import { DrawingBoard } from './DrawingBoard.tsx'
 import { Mark, scoreFormat } from './Mark.tsx'
 
 /** 문항 한 칸: 문항 번호와 점수, 답안, 기준별 채점 결과 */
-export function QuestionRow({ question, answer, isModelAvailable, canGrade, isGrading, onEdit, onGrade }: {
+export function QuestionRow({ question, answerSheet, answer, isModelAvailable, canGrade, isGrading, onEdit, onGrade }: {
   question: Question
+  answerSheet: AnswerSheet
   answer: Answer | undefined
   isModelAvailable: boolean
   canGrade: boolean
@@ -15,8 +16,7 @@ export function QuestionRow({ question, answer, isModelAvailable, canGrade, isGr
   onGrade: (question: Question) => void
 }) {
   const { paper, number, points, rubric } = question
-  const { shortCount, codeNumbers } = answerSheets[paper]
-  const isShort = number <= shortCount
+  const isShort = number <= answerSheet.shortCount
   const inputId = `answer-${paper}-${number}`
   const text = answer?.text ?? ''
   const drawing = answer?.drawing
@@ -40,7 +40,7 @@ export function QuestionRow({ question, answer, isModelAvailable, canGrade, isGr
         <textarea
           ref={inputRef}
           id={inputId}
-          className={codeNumbers.includes(number) ? 'code' : undefined}
+          className={answerSheet.codeNumbers.includes(number) ? 'code' : undefined}
           rows={isShort ? 2 : 4}
           spellCheck={false}
           aria-label={`전공 ${paper} ${number}번 ${isShort ? '기입형' : '서술형'} 답안`}

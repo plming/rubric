@@ -1,4 +1,4 @@
-import type { Question } from './domain.ts'
+import type { Exam, Question } from './domain.ts'
 
 /** 모든 문항이 함께 쓰는 지시문. 답의 종류에 따라 하나를 고른다. */
 export const instructions = {
@@ -15,13 +15,13 @@ export type Prompt = {
   question: string
 }
 
-export async function loadPrompt(question: Question, criterionNumber: number) {
-  const { default: prompts } = await import('./prompts/2027-informatics-computer.json')
+export async function loadPrompt(exam: Exam, question: Question, criterionNumber: number) {
+  const { default: prompts } = await import(`./prompts/${exam.schoolYear}-${exam.subjectId}.json`)
   return (prompts as Record<string, Prompt>)[`${question.paper}-${question.number}-${criterionNumber}`]
 }
 
-export async function drawingPrompt(question: Question, criterionNumber: number) {
-  const { default: prompts } = await import('./prompts/2027-informatics-computer-drawing.json')
+export async function drawingPrompt(exam: Exam, question: Question, criterionNumber: number) {
+  const { default: prompts } = await import(`./prompts/${exam.schoolYear}-${exam.subjectId}-drawing.json`)
   const prompt = (prompts as Record<string, { question: string; promptVectors: string }>)[`${question.paper}-${question.number}-${criterionNumber}`]
   const bytes = Uint8Array.from(atob(prompt.promptVectors), character => character.charCodeAt(0))
   return { question: prompt.question, promptVectors: new Float32Array(bytes.buffer) }

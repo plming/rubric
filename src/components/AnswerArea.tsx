@@ -1,21 +1,24 @@
-import { answerSheets, isBlank, papers } from '../answer-sheet.ts'
-import { findAnswer, type Answer, type Question } from '../domain.ts'
-import { exam } from '../exam.ts'
+import { useSearchParams } from 'react-router'
+import { isBlank, papers } from '../answer-sheet.ts'
+import { findAnswer, type Answer, type Exam, type Question } from '../domain.ts'
 import { QuestionRow } from './QuestionRow.tsx'
 import { Sheet } from './Sheet.tsx'
 
 /** 전공 A와 B를 고르는 버튼과 답안지 */
-export function AnswerArea({ answers, activePaper, draftMessage, isModelAvailable, canGrade, isGrading, onShowPaper, onEdit, onGrade }: {
+export function AnswerArea({ exam, answers, draftMessage, isModelAvailable, canGrade, isGrading, onEdit, onGrade }: {
+  exam: Exam
   answers: Answer[]
-  activePaper: Question['paper']
   draftMessage: string
   isModelAvailable: boolean
   canGrade: boolean
   isGrading: boolean
-  onShowPaper: (paper: Question['paper']) => void
   onEdit: (answer: Answer) => void
   onGrade: (question: Question) => void
 }) {
+  // 보던 전공은 주소의 ?paper=B에 있어 새로고침해도 그대로다.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activePaper = searchParams.get('paper') === 'B' ? 'B' : 'A'
+
   return (
     <section className="answer-area" aria-label="답안지">
       <div className="answer-top">
@@ -33,7 +36,7 @@ export function AnswerArea({ answers, activePaper, draftMessage, isModelAvailabl
                 aria-description={progress}
                 aria-controls={`sheets-${paper}`}
                 aria-pressed={paper === activePaper}
-                onClick={() => onShowPaper(paper)}
+                onClick={() => setSearchParams({ paper }, { replace: true, preventScrollReset: true })}
               >
                 <span>전공 {paper}</span>
                 <span className="paper-count">{progress}</span>
@@ -46,14 +49,15 @@ export function AnswerArea({ answers, activePaper, draftMessage, isModelAvailabl
       {papers.map(paper => (
         <div key={paper} id={`sheets-${paper}`} hidden={paper !== activePaper}>
           {[1, 2].map(page => (
-            <Sheet key={page} paper={paper} page={page}>
+            <Sheet key={page} exam={exam} paper={paper} page={page}>
               {exam.questions
                 .filter(question => question.paper === paper
-                  && (question.number <= answerSheets[paper].firstPageCount ? 1 : 2) === page)
+                  && (question.number <= exam.answerSheets[paper].firstPageCount ? 1 : 2) === page)
                 .map(question => (
                   <QuestionRow
                     key={question.number}
                     question={question}
+                    answerSheet={exam.answerSheets[paper]}
                     answer={findAnswer(answers, question)}
                     isModelAvailable={isModelAvailable}
                     canGrade={canGrade}

@@ -39,6 +39,13 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
+      # GitHub Pages는 파일이 있는 주소만 연다. 시험 주소로 바로 들어와도 열리도록 시험마다 index.html을 복사해 둔다.
+      - name: Copy index.html for each exam
+        run: |
+          for file in src/exams/*.json; do
+            path=$(jq -r '"\(.subjectId)/\(.schoolYear)"' "$file")
+            install -D dist/index.html "dist/$path/index.html"
+          done
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact

@@ -1,6 +1,5 @@
 import { papers } from '../answer-sheet.ts'
-import { calculatePaperScore, findAnswer, type Answer, type Question } from '../domain.ts'
-import { exam } from '../exam.ts'
+import { calculatePaperScore, findAnswer, type Answer, type Exam, type Question } from '../domain.ts'
 import { scoreFormat } from './Mark.tsx'
 
 /** "전공 A 23 / 40점". 채점한 문항이 없으면 "전공 A 40점" */
@@ -21,7 +20,7 @@ export function Score({ label, score, questions, answers }: {
   )
 }
 
-export function TotalScore({ answers, hasStarted }: { answers: Answer[]; hasStarted: boolean }) {
+export function TotalScore({ exam, answers, hasStarted }: { exam: Exam; answers: Answer[]; hasStarted: boolean }) {
   const isComplete = exam.questions.every(question => findAnswer(answers, question)?.gradingResults)
   return (
     <Score
