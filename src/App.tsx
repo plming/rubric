@@ -169,46 +169,67 @@ export function App() {
   const isPreparing = model.status === 'preparing' && (!model.isStored || Boolean(requested))
 
   return (
-    <div className="workspace">
-      <AnswerArea
-        answers={answers}
-        draftMessage={draftMessage}
-        isModelAvailable={model.status !== 'unavailable'}
-        canGrade={!isPreparing && !grading}
-        isGrading={Boolean(grading)}
-        onEdit={editAnswer}
-        onGrade={question => requestGrading([question])}
-      />
-      <aside className="sidebar" aria-label="채점">
-        <Scorecard answers={answers} hasStarted={hasStarted} />
-        <GradingActions
-          answers={answers}
-          hasStarted={hasStarted}
-          isModelAvailable={model.status !== 'unavailable'}
-          isPreparing={isPreparing}
-          modelMessage={model.status === 'preparing' && !isPreparing ? '' : modelMessage}
-          downloadPercent={downloadPercent}
-          isGrading={Boolean(grading)}
-          gradingMessage={gradingMessage}
-          onGrade={requestGrading}
-          onCancel={() => {
-            if (model.status === 'preparing') model.controller.abort()
-            grading?.abort()
-          }}
-        />
-      </aside>
-      {isDialogOpen && (
-        <PrepareDialog
-          onClose={() => {
-            setIsDialogOpen(false)
-            setRequested(undefined)
-          }}
-          onConfirm={() => {
-            setIsDialogOpen(false)
-            loadModel(false)
-          }}
-        />
-      )}
-    </div>
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <h1>
+            <picture>
+              <source srcSet="./logo-dark.svg" media="(prefers-color-scheme: dark)" />
+              <img className="logo" src="./logo.svg" alt="rubric" width="237" height="60" />
+            </picture>
+          </h1>
+        </div>
+      </header>
+      <main>
+        <div className="intro">
+          <h2>{exam.schoolYear}학년도 {exam.subject} 임용 가채점</h2>
+          <p>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+            답안을 서버로 보내지 않고 이 기기에서 채점해요.
+          </p>
+        </div>
+        <div className="workspace">
+          <AnswerArea
+            answers={answers}
+            draftMessage={draftMessage}
+            isModelAvailable={model.status !== 'unavailable'}
+            canGrade={!isPreparing && !grading}
+            isGrading={Boolean(grading)}
+            onEdit={editAnswer}
+            onGrade={question => requestGrading([question])}
+          />
+          <aside className="sidebar" aria-label="채점">
+            <Scorecard answers={answers} hasStarted={hasStarted} />
+            <GradingActions
+              answers={answers}
+              hasStarted={hasStarted}
+              isModelAvailable={model.status !== 'unavailable'}
+              isPreparing={isPreparing}
+              modelMessage={model.status === 'preparing' && !isPreparing ? '' : modelMessage}
+              downloadPercent={downloadPercent}
+              isGrading={Boolean(grading)}
+              gradingMessage={gradingMessage}
+              onGrade={requestGrading}
+              onCancel={() => {
+                if (model.status === 'preparing') model.controller.abort()
+                grading?.abort()
+              }}
+            />
+          </aside>
+          {isDialogOpen && (
+            <PrepareDialog
+              onClose={() => {
+                setIsDialogOpen(false)
+                setRequested(undefined)
+              }}
+              onConfirm={() => {
+                setIsDialogOpen(false)
+                loadModel(false)
+              }}
+            />
+          )}
+        </div>
+      </main>
+    </>
   )
 }
