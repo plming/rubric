@@ -67,8 +67,8 @@ export function QuestionRow({ question, answer, isModelAvailable, canGrade, isGr
           {gradingResults
             ? <RubricList question={question} gradingResults={gradingResults} />
             : (
-              <button type="button" className="text-button" disabled={!canGrade} onClick={() => onGrade(question)}>
-                이 문항 채점하기
+              <button type="button" className="text-button" aria-label={`전공 ${paper} ${number}번 채점하기`} disabled={!canGrade} onClick={() => onGrade(question)}>
+                채점하기
               </button>
             )}
         </div>
