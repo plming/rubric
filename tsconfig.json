@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "strict": true,
     // TODO: @huggingface/transformers 4.3.2의 타입 파일에 오류가 있어 켜 두었다. 이를 고친 버전이 나오면 지운다.
     // https://github.com/huggingface/transformers.js/pull/1785

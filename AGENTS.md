@@ -13,15 +13,20 @@
 | 시행 학년도, 과목명, 문항과 배점, 부분점수 기준 | `src/exams/*.json` |
 | 시험 데이터 불러오기와 배점 합계 검사 | `src/exam.ts` |
 | 교시, 답안지 쪽 구성, 코드를 쓰는 문항 | `src/answer-sheet.ts` |
-| 답안지, 입력 상태, 채점 실행·취소와 합계 | `index.html`, `src/main.ts`, `src/style.css` |
-| 채점 표시(동그라미·세모·빗금) | `src/marks.ts` |
+| 제목과 설명처럼 바뀌지 않는 화면 | `index.html` |
+| 화면의 시작점, 답안·모델·채점 상태, 채점 실행·취소 | `src/main.tsx`, `src/App.tsx` |
+| 전공 선택과 답안지, 문항 한 칸, 그림 답안을 그리는 칸 | `src/components/AnswerArea.tsx`, `Sheet.tsx`, `QuestionRow.tsx`, `DrawingBoard.tsx` |
+| 점수표와 점수, 채점 버튼과 안내 문구 | `src/components/Scorecard.tsx`, `Score.tsx`, `GradingActions.tsx` |
+| 채점 표시(동그라미·세모·빗금) | `src/components/Mark.tsx` |
+| 색, 글꼴 크기, 배치 | `src/style.css` |
+| 스크롤 중에 채점 미루기 | `src/scroll.ts` |
 | 로고, 앱 아이콘, 공유 이미지 | `public/` |
 | 부분점수 하나를 채점하는 순서 | `src/grade-criterion.ts` |
 | 부분점수별 프롬프트 | `src/prompts/*.json`, `src/prompt.ts` |
-| 그림 답안을 그리는 칸, 모델에 보낼 그림 만들기 | `src/drawing.ts` |
+| 획 그리기, 모델에 보낼 그림 만들기 | `src/drawing.ts` |
 | 모델 이름과 파일 종류, 워커 실행, 모델 계산 | `src/model-files.ts`, `src/grader.ts`, `src/grader.worker.ts` |
 | 모델 파일 내려받기와 저장 | `src/model-storage.ts` |
-| 브라우저에 답안과 채점 결과 저장 | `src/draft.ts` |
+| 브라우저에 답안과 채점 결과, 보던 위치 저장 | `src/draft.ts` |
 
 - 다음 학년도나 과목을 지원할 때는 먼저 공식 문제지와 답안지에서 쪽 구분과 배점을 확인한다. 배점은 `src/exams/`의 시험별 JSON 파일에, 쪽 구분은 `answer-sheet.ts`에 반영하고, 양식 생성과 합계가 같은 문항 데이터를 사용하는지 검증한다. HTML의 제목과 설명도 함께 갱신한다.
 - 문항의 `rubric`에는 부분점수를 하나씩 나눠 적고, 합계를 문항 배점과 같게 한다.

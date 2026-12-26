@@ -34,41 +34,9 @@
         답안을 서버로 보내지 않고 채점합니다.
       </p>
     </div>
-    <div class="workspace">
-      <section class="answer-area" aria-label="답안지">
-        <div class="answer-top">
-          <nav id="papers" class="papers" aria-label="전공 선택"></nav>
-          <p id="draft-status"></p>
-        </div>
-        <div id="sheets"></div>
-      </section>
-      <aside class="sidebar" aria-label="채점">
-        <section id="scorecard" class="scorecard" aria-label="점수표" popover>
-          <div id="totals"></div>
-          <p class="notice">비공식 가답안으로 채점하므로 실제 점수와 다를 수 있습니다.</p>
-        </section>
-        <section id="grading-actions" class="grading-actions" aria-label="채점 실행">
-          <div class="download">
-            <progress id="download-progress" max="100" hidden aria-label="모델 준비 진행률"></progress>
-            <span id="download-percent" aria-hidden="true"></span>
-          </div>
-          <p id="run-status" class="status" role="status"></p>
-          <p id="model-status" class="status" role="status">AI 채점을 쓸 수 있는지 확인하는 중입니다.</p>
-          <div class="run-actions">
-            <button class="score-toggle" type="button" popovertarget="scorecard">
-              <span id="dock-score" class="dock-score"></span>
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" /></svg>
-            </button>
-            <button id="grade" class="primary" type="button" aria-describedby="grade-hint" hidden>채점 시작</button>
-            <button id="prepare" type="button" hidden>AI 채점 준비</button>
-            <button id="cancel" type="button" hidden>취소</button>
-          </div>
-          <p id="grade-hint" class="status"></p>
-        </section>
-      </aside>
-    </div>
+    <div id="root"></div>
   </main>
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 
 </html>
