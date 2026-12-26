@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ScrollRestoration } from 'react-router'
 import { isBlank } from './answer-sheet.ts'
 import { AnswerArea } from './components/AnswerArea.tsx'
 import { GradingActions } from './components/GradingActions.tsx'
 import { PrepareDialog } from './components/PrepareDialog.tsx'
 import { Scorecard, wideScreen } from './components/Scorecard.tsx'
 import { findAnswer, upsertAnswer, type Answer, type CriterionGradingResult, type Question } from './domain.ts'
-import { readAnswers, readView, saveAnswers, saveView } from './draft.ts'
+import { readAnswers, saveAnswers } from './draft.ts'
 import { exam } from './exam.ts'
 import { gradeCriterion } from './grade-criterion.ts'
 import { GraderStoppedError, loadGrader, type Grader } from './grader.ts'
@@ -29,18 +30,6 @@ try {
 export function App() {
   const [answers, setAnswers] = useState(savedAnswers)
   const [draftMessage, setDraftMessage] = useState(savedDraftMessage)
-
-  const [activePaper, setActivePaper] = useState(readView().paper)
-
-  // 새로고침하면 보던 곳으로 돌아간다. 브라우저는 React가 화면을 그리기 전에 스크롤을 되돌리려다 실패할 때가 많다.
-  useLayoutEffect(() => {
-    scrollTo(0, readView().scrollY)
-  }, [])
-  useEffect(() => {
-    const save = () => saveView({ paper: activePaper, scrollY })
-    document.addEventListener('visibilitychange', save)
-    return () => document.removeEventListener('visibilitychange', save)
-  }, [activePaper])
 
   const [model, setModel] = useState<Model>({ status: 'unavailable' })
   const [modelMessage, setModelMessage] = useState('채점할 수 있는지 확인하고 있어요.')
@@ -208,17 +197,15 @@ export function App() {
         <div className="workspace">
           <AnswerArea
             answers={answers}
-            activePaper={activePaper}
             draftMessage={draftMessage}
             isModelAvailable={model.status !== 'unavailable'}
             canGrade={!isPreparing && !grading}
             isGrading={Boolean(grading)}
-            onShowPaper={setActivePaper}
             onEdit={editAnswer}
             onGrade={question => requestGrading([question])}
           />
           <aside className="sidebar" aria-label="채점">
-            <Scorecard answers={answers} hasStarted={hasStarted} onShowPaper={setActivePaper} />
+            <Scorecard answers={answers} hasStarted={hasStarted} />
             <GradingActions
               answers={answers}
               hasStarted={hasStarted}
@@ -249,6 +236,7 @@ export function App() {
           )}
         </div>
       </main>
+      <ScrollRestoration />
     </>
   )
 }
