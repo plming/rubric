@@ -6,12 +6,12 @@ import { GradingActions } from './components/GradingActions.tsx'
 import { PrepareDialog } from './components/PrepareDialog.tsx'
 import { Scorecard, wideScreen } from './components/Scorecard.tsx'
 import { findAnswer, upsertAnswer, type Answer, type CriterionGradingResult, type Question } from './domain.ts'
-import { readAnswers, saveAnswers } from './draft.ts'
 import { exam } from './exam.ts'
 import { gradeCriterion } from './grade-criterion.ts'
 import { GraderStoppedError, loadGrader, type Grader } from './grader.ts'
 import { isModelStored } from './model-storage.ts'
 import { delayGrading, waitForScrollEnd } from './scroll.ts'
+import { useAnswers } from './useAnswers.ts'
 
 /** unavailable은 아직 확인하지 못했거나 이 브라우저에서 쓸 수 없는 상태다. */
 type Model =
@@ -20,8 +20,7 @@ type Model =
   | { status: 'ready'; grader: Grader }
 
 export function App() {
-  const [answers, setAnswers] = useState(readAnswers)
-  const [draftMessage, setDraftMessage] = useState('이 브라우저에 자동으로 저장해요.')
+  const { answers, changeAnswers, draftMessage } = useAnswers()
 
   const [model, setModel] = useState<Model>({ status: 'unavailable' })
   const [modelMessage, setModelMessage] = useState('채점할 수 있는지 확인하고 있어요.')
@@ -37,16 +36,6 @@ export function App() {
   const [gradingMessage, setGradingMessage] = useState('')
   /** 한 번이라도 채점했는지. 채점한 답안을 고쳐 결과가 사라져도 그대로 true다. */
   const [hasStarted, setHasStarted] = useState(answers.some(answer => answer.gradingResults))
-
-  function changeAnswers(next: Answer[]) {
-    setAnswers(next)
-    try {
-      saveAnswers(next)
-      setDraftMessage('이 브라우저에 자동으로 저장해요.')
-    } catch {
-      setDraftMessage('답안을 저장하지 못했어요. 창을 닫기 전에 복사해 두세요.')
-    }
-  }
 
   function editAnswer(answer: Answer) {
     changeAnswers(upsertAnswer(answers, answer))

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Answer } from './domain.ts'
 import { exam } from './exam.ts'
 
@@ -6,7 +7,25 @@ const key = `self-grading:${exam.schoolYear}:${exam.subject}:answers:v2`
 const gradingVersion = 1
 const gradedWith = JSON.stringify([gradingVersion, exam.questions])
 
-export function readAnswers(): Answer[] {
+/** 사용자의 답안. 바꾸면 화면에 반영하고 브라우저에도 저장한다. */
+export function useAnswers() {
+  const [answers, setAnswers] = useState(readAnswers)
+  const [draftMessage, setDraftMessage] = useState('이 브라우저에 자동으로 저장해요.')
+
+  function changeAnswers(next: Answer[]) {
+    setAnswers(next)
+    try {
+      saveAnswers(next)
+      setDraftMessage('이 브라우저에 자동으로 저장해요.')
+    } catch {
+      setDraftMessage('답안을 저장하지 못했어요. 창을 닫기 전에 복사해 두세요.')
+    }
+  }
+
+  return { answers, changeAnswers, draftMessage }
+}
+
+function readAnswers(): Answer[] {
   try {
     const stored = localStorage.getItem(key)
     if (!stored) return []
@@ -19,6 +38,6 @@ export function readAnswers(): Answer[] {
   }
 }
 
-export function saveAnswers(answers: Answer[]) {
+function saveAnswers(answers: Answer[]) {
   localStorage.setItem(key, JSON.stringify({ gradedWith, answers }))
 }
