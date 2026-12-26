@@ -4,7 +4,7 @@ import { exam } from './exam.ts'
 import { scoreDecisions, type Decision, type Grade } from './model.ts'
 import { isRecord } from './is-record.ts'
 
-const key = `self-grading:${exam.schoolYear}:${exam.subject}:results:v2`
+const key = `self-grading:${exam.schoolYear}:${exam.subject}:results:v3`
 
 function signature(questions: Question[]): string {
   return JSON.stringify(questions)

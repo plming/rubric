@@ -3,20 +3,24 @@ import engineBinary from 'onnxruntime-web/ort-wasm-simd-threaded.jspi.wasm?url'
 import {
   AutoProcessor, DynamicCache, env, Qwen3_5ForConditionalGeneration, RawImage, Tensor,
 } from '@huggingface/transformers'
-import type { GradingRequest, WorkerReply, WorkerRequest } from './grader.ts'
+import type { GradingReply, GradingRequest, Quotation, WorkerReply, WorkerRequest } from './grader.ts'
 import { modelId, modelOptions } from './model-files.ts'
 import { deleteOldModels, storeModel } from './model-storage.ts'
+import { Quote, QuoteVocabulary } from './quote.ts'
 
 type Processor = Awaited<ReturnType<typeof AutoProcessor.from_pretrained>>
 type Cache = Record<string, Tensor>
+/** 지금까지 계산한 글과 다음 토큰의 점수 */
+type State = { ids: number[]; cache: Cache; logits: Float32Array }
 
 const answerStart = '{"isCorrect":'
 let processor: Processor
+let quoteVocabulary: QuoteVocabulary
 let model: Qwen3_5ForConditionalGeneration
 /** 공개된 타입에는 없는 모델 설정 */
 let config: { image_token_id: number; text_config: { vocab_size: number } }
 /** 여러 부분점수가 함께 쓰는 지시문은 한 번만 계산해 둔다. */
-const instructions = new Map<string, { ids: number[]; cache: Cache }>()
+const instructions = new Map<string, State>()
 
 function send(reply: WorkerReply) {
   postMessage(reply)
@@ -28,6 +32,7 @@ async function load() {
   // Transformers.js가 기본으로 쓰는 Asyncify 빌드는 저장된 파일을 통째로 메모리에 올린다.
   env.backends.onnx.wasm!.wasmPaths = { mjs: engineModule, wasm: engineBinary }
   processor = await AutoProcessor.from_pretrained(modelId, { revision: modelOptions.revision })
+  quoteVocabulary = new QuoteVocabulary(processor.tokenizer!.get_vocab())
   model = await Qwen3_5ForConditionalGeneration.from_pretrained(modelId, {
     ...modelOptions, use_external_data_format: false, session_options: { externalData },
   }) as Qwen3_5ForConditionalGeneration
@@ -41,8 +46,8 @@ function int64(values: number[], dims: number[]) {
 }
 
 /** ids 가운데 아직 계산하지 않은 뒷부분을 계산한다. */
-async function run(ids: number[], past?: { ids: number[]; cache: Cache }, embeddings?: Map<number, Float32Array>,
-  imageGrid?: Tensor) {
+async function run(ids: number[], past?: State, embeddings?: Map<number, Float32Array>,
+  imageGrid?: Tensor): Promise<State> {
   const start = past?.ids.length ?? 0
   const length = ids.length - start
   const { inputs_embeds } = await model.sessions.embed_tokens.run({
@@ -65,7 +70,7 @@ async function run(ids: number[], past?: { ids: number[]; cache: Cache }, embedd
   // 모델이 내놓는 상태의 이름을 다음 입력의 이름으로 바꾼다.
   const cache = Object.fromEntries(Object.entries(states).map(([name, state]) =>
     [name.replace('present_', 'past_').replace(/^present\./u, 'past_key_values.'), state]))
-  return { logits: logits.data as Float32Array, cache }
+  return { ids, cache, logits: (logits.data as Float32Array).subarray(-config.text_config.vocab_size) }
 }
 
 function dispose(cache: Cache) {
@@ -76,11 +81,39 @@ function dispose(cache: Cache) {
 function readAnswer(logits: Float32Array) {
   const [yes] = encode(' true')
   const [no] = encode(' false')
-  const last = logits.subarray(-config.text_config.vocab_size)
-  return last[yes] > last[no]
+  return logits[yes] > logits[no]
 }
 
-async function gradeText({ instruction, question }: Extract<GradingRequest, { kind: 'text' }>) {
+/** 이어지는 글을 계산하고, 더 쓰지 않는 앞의 상태를 버린다. */
+async function extend(state: State, ids: number[]) {
+  const next = await run([...state.ids, ...ids], state)
+  dispose(state.cache)
+  return next
+}
+
+/** 모델이 글에서 구절 하나를 인용하게 한다. */
+async function quoteFrom(text: string, state: State, canBeEmpty: boolean) {
+  const quote = new Quote(quoteVocabulary, text)
+  for (;;) {
+    const id = quote.next(state.logits, canBeEmpty)
+    if (id === undefined) return { quote: quote.text, state }
+    state = await extend(state, [id])
+  }
+}
+
+/** 답안과 정답을 인용한 모델이 "These two answers are" 다음에 같다고 하는지 읽는다. */
+async function compareQuotes({ text, answer }: Quotation, state: State) {
+  const student = await quoteFrom(text, state, true)
+  state = await extend(student.state, encode('". The correct answer is "'))
+  state = (await quoteFrom(answer, state, false)).state
+  state = await extend(state, encode('". These two answers are'))
+  dispose(state.cache)
+  const highest = (words: string[]) => Math.max(...words.map(word => state.logits[encode(word)[0]]))
+  const isCorrect = highest([' the', ' identical', ' equivalent', ' essentially']) > highest([' different', ' not'])
+  return { isCorrect, quote: student.quote }
+}
+
+async function gradeText({ instruction, question, quotation }: Extract<GradingRequest, { kind: 'text' }>): Promise<GradingReply> {
   const prompt = processor.apply_chat_template([
     { role: 'system', content: instruction },
     { role: 'user', content: question },
@@ -88,16 +121,16 @@ async function gradeText({ instruction, question }: Extract<GradingRequest, { ki
   const questionStart = prompt.indexOf('<|im_start|>user')
   let past = instructions.get(instruction)
   if (!past) {
-    const ids = encode(prompt.slice(0, questionStart))
-    past = { ids, cache: (await run(ids)).cache }
+    past = await run(encode(prompt.slice(0, questionStart)))
     instructions.set(instruction, past)
   }
-  const { logits, cache } = await run([...past.ids, ...encode(prompt.slice(questionStart) + answerStart)], past)
-  dispose(cache)
-  return readAnswer(logits)
+  const state = await run([...past.ids, ...encode(prompt.slice(questionStart) + (quotation?.start ?? answerStart))], past)
+  if (quotation) return compareQuotes(quotation, state)
+  dispose(state.cache)
+  return { isCorrect: readAnswer(state.logits), quote: '' }
 }
 
-async function gradeDrawing({ image, promptVectors, question }: Extract<GradingRequest, { kind: 'drawing' }>) {
+async function gradeDrawing({ image, promptVectors, question }: Extract<GradingRequest, { kind: 'drawing' }>): Promise<GradingReply> {
   const { data, width, height } = image
   const inputs = await processor.image_processor!([new RawImage(data, width, height, 4).rgb()])
   const features = await model.encode_image(inputs) as Tensor
@@ -122,7 +155,7 @@ async function gradeDrawing({ image, promptVectors, question }: Extract<GradingR
     [imageStart + imageLength + 1, promptVectors],
   ]), inputs.image_grid_thw)
   dispose(cache)
-  return readAnswer(logits)
+  return { isCorrect: readAnswer(logits), quote: '' }
 }
 
 addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
@@ -132,7 +165,7 @@ addEventListener('message', async ({ data }: MessageEvent<WorkerRequest>) => {
       send({ type: 'ready' })
     } else {
       const { request } = data
-      send({ type: 'graded', isCorrect: request.kind === 'text' ? await gradeText(request) : await gradeDrawing(request) })
+      send({ type: 'graded', result: request.kind === 'text' ? await gradeText(request) : await gradeDrawing(request) })
     }
   } catch (error) {
     send({ type: 'error', message: error instanceof Error ? error.message : String(error) })
