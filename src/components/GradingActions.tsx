@@ -70,7 +70,7 @@ export function GradingActions({
         )}
         {(modelStatus === 'stored' || modelStatus === 'notStored') && (
           <button id="prepare" className={pending.length ? 'primary' : undefined} type="button" onClick={onPrepare}>
-            {modelStatus === 'stored' ? 'AI 다시 불러오기' : `AI 내려받기 · 약 ${modelSize}`}
+            {modelStatus === 'stored' ? 'AI 다시 불러오기' : `AI 다운로드 · 약 ${modelSize}`}
           </button>
         )}
         {(isGrading || modelStatus === 'preparing') && (

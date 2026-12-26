@@ -70,7 +70,7 @@ export function App() {
       }
     } catch {
       setModel({ status: 'notStored' })
-      setModelMessage('저장된 AI가 있는지 확인하지 못했어요. 새로 내려받아 주세요.')
+      setModelMessage('저장된 AI가 있는지 확인하지 못했어요. 다시 다운로드해 주세요.')
     }
   }
 
@@ -79,7 +79,7 @@ export function App() {
     setModel({ status: 'preparing', controller })
     setModelMessage(isStored
       ? 'AI를 불러오고 있어요.'
-      : 'AI를 내려받고 있어요. 그동안 답안을 쓸 수 있어요.')
+      : 'AI를 다운로드하고 있어요. 그동안 답안을 쓸 수 있어요.')
     setDownloadPercent(undefined)
     setGradingMessage('')
     try {
@@ -92,7 +92,7 @@ export function App() {
       setModel({ status: isStoredNow ? 'stored' : 'notStored' })
       if (controller.signal.aborted) setModelMessage('AI 준비를 멈췄어요.')
       else if (isStoredNow) setModelMessage('AI를 불러오지 못했어요. 페이지를 새로고침해 주세요.')
-      else setModelMessage('AI를 내려받지 못했어요. 인터넷 연결과 저장 공간을 확인한 뒤 다시 내려받아 주세요.')
+      else setModelMessage('AI를 다운로드하지 못했어요. 인터넷 연결과 저장 공간을 확인한 뒤 다시 시도해 주세요.')
     }
   }
 
