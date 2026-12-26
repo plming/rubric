@@ -1,12 +1,12 @@
 import { useSearchParams } from 'react-router'
-import { isBlank, papers } from '../answer-sheet.ts'
-import { findAnswer, type Answer, type Exam, type Question } from '../domain.ts'
+import { answerSheets, isBlank, papers } from '../answer-sheet.ts'
+import { findAnswer, type Answer, type Question } from '../domain.ts'
+import { exam } from '../exam.ts'
 import { QuestionRow } from './QuestionRow.tsx'
 import { Sheet } from './Sheet.tsx'
 
 /** 전공 A와 B를 고르는 버튼과 답안지 */
-export function AnswerArea({ exam, answers, draftMessage, isModelAvailable, canGrade, isGrading, onEdit, onGrade }: {
-  exam: Exam
+export function AnswerArea({ answers, draftMessage, isModelAvailable, canGrade, isGrading, onEdit, onGrade }: {
   answers: Answer[]
   draftMessage: string
   isModelAvailable: boolean
@@ -49,15 +49,14 @@ export function AnswerArea({ exam, answers, draftMessage, isModelAvailable, canG
       {papers.map(paper => (
         <div key={paper} id={`sheets-${paper}`} hidden={paper !== activePaper}>
           {[1, 2].map(page => (
-            <Sheet key={page} exam={exam} paper={paper} page={page}>
+            <Sheet key={page} paper={paper} page={page}>
               {exam.questions
                 .filter(question => question.paper === paper
-                  && (question.number <= exam.answerSheets[paper].firstPageCount ? 1 : 2) === page)
+                  && (question.number <= answerSheets[paper].firstPageCount ? 1 : 2) === page)
                 .map(question => (
                   <QuestionRow
                     key={question.number}
                     question={question}
-                    answerSheet={exam.answerSheets[paper]}
                     answer={findAnswer(answers, question)}
                     isModelAvailable={isModelAvailable}
                     canGrade={canGrade}

@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { isBlank, papers } from '../answer-sheet.ts'
-import { calculatePaperScore, calculateQuestionScore, findAnswer, type Answer, type Exam, type Question } from '../domain.ts'
+import { calculatePaperScore, calculateQuestionScore, findAnswer, type Answer, type Question } from '../domain.ts'
+import { exam } from '../exam.ts'
 import { Mark, scoreFormat } from './Mark.tsx'
 import { Score, TotalScore } from './Score.tsx'
 
@@ -9,7 +10,7 @@ import { Score, TotalScore } from './Score.tsx'
 export const wideScreen = matchMedia('(min-width: 56.01rem)')
 
 /** 총점, 전공별 점수와 문항 번호 */
-export function Scorecard({ exam, answers, hasStarted }: { exam: Exam; answers: Answer[]; hasStarted: boolean }) {
+export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStarted: boolean }) {
   const scorecardRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function Scorecard({ exam, answers, hasStarted }: { exam: Exam; answers: 
           if ((event.target as Element).closest('a')) scorecardRef.current!.hidePopover()
         }}
       >
-        <p className="score score-total"><TotalScore exam={exam} answers={answers} hasStarted={hasStarted} /></p>
+        <p className="score score-total"><TotalScore answers={answers} hasStarted={hasStarted} /></p>
         {papers.map(paper => {
           const questions = exam.questions.filter(question => question.paper === paper)
           return (
@@ -45,7 +46,11 @@ export function Scorecard({ exam, answers, hasStarted }: { exam: Exam; answers: 
               </p>
               <div className="bubbles">
                 {questions.map(question => (
-                  <QuestionLink key={question.number} question={question} answer={findAnswer(answers, question)} />
+                  <QuestionLink
+                    key={question.number}
+                    question={question}
+                    answer={findAnswer(answers, question)}
+                  />
                 ))}
               </div>
             </Fragment>

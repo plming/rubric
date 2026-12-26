@@ -5,8 +5,9 @@ import { AnswerArea } from './components/AnswerArea.tsx'
 import { GradingActions } from './components/GradingActions.tsx'
 import { PrepareDialog } from './components/PrepareDialog.tsx'
 import { Scorecard, wideScreen } from './components/Scorecard.tsx'
-import { findAnswer, upsertAnswer, type Answer, type CriterionGradingResult, type Exam, type Question } from './domain.ts'
+import { findAnswer, upsertAnswer, type Answer, type CriterionGradingResult, type Question } from './domain.ts'
 import { readAnswers, saveAnswers } from './draft.ts'
+import { exam } from './exam.ts'
 import { gradeCriterion } from './grade-criterion.ts'
 import { GraderStoppedError, loadGrader, type Grader } from './grader.ts'
 import { isModelStored } from './model-storage.ts'
@@ -18,16 +19,17 @@ type Model =
   | { status: 'preparing'; controller: AbortController; isStored: boolean }
   | { status: 'ready'; grader: Grader }
 
-export function App({ exam }: { exam: Exam }) {
-  const [saved] = useState(() => {
-    try {
-      return { answers: readAnswers(exam), message: '이 브라우저에 자동으로 저장해요.' }
-    } catch {
-      return { answers: [], message: '저장한 답안을 불러오지 못했어요.' }
-    }
-  })
-  const [answers, setAnswers] = useState<Answer[]>(saved.answers)
-  const [draftMessage, setDraftMessage] = useState(saved.message)
+let savedAnswers: Answer[] = []
+let savedDraftMessage = '이 브라우저에 자동으로 저장해요.'
+try {
+  savedAnswers = readAnswers()
+} catch {
+  savedDraftMessage = '저장한 답안을 불러오지 못했어요.'
+}
+
+export function App() {
+  const [answers, setAnswers] = useState(savedAnswers)
+  const [draftMessage, setDraftMessage] = useState(savedDraftMessage)
 
   const [model, setModel] = useState<Model>({ status: 'unavailable' })
   const [modelMessage, setModelMessage] = useState('채점할 수 있는지 확인하고 있어요.')
@@ -42,12 +44,12 @@ export function App({ exam }: { exam: Exam }) {
   const [grading, setGrading] = useState<AbortController>()
   const [gradingMessage, setGradingMessage] = useState('')
   /** 한 번이라도 채점했는지. 채점한 답안을 고쳐 결과가 사라져도 그대로 true다. */
-  const [hasStarted, setHasStarted] = useState(answers.some(answer => answer.gradingResults))
+  const [hasStarted, setHasStarted] = useState(savedAnswers.some(answer => answer.gradingResults))
 
   function changeAnswers(next: Answer[]) {
     setAnswers(next)
     try {
-      saveAnswers(exam, next)
+      saveAnswers(next)
       setDraftMessage('이 브라우저에 자동으로 저장해요.')
     } catch {
       setDraftMessage('답안을 저장하지 못했어요. 창을 닫기 전에 복사해 두세요.')
@@ -143,7 +145,7 @@ export function App({ exam }: { exam: Exam }) {
           setGradingMessage(`전공 ${paper} ${number}번 · 기준 ${criterionNumber}/${rubric.length} 채점 중`)
           await waitForScrollEnd()
           if (controller.signal.aborted) break
-          gradingResults.push(await gradeCriterion(model.grader, exam, question, criterionNumber, answer))
+          gradingResults.push(await gradeCriterion(model.grader, question, criterionNumber, answer))
         }
         if (gradingResults.length < rubric.length) break
         gradedAnswers = upsertAnswer(gradedAnswers, { ...answer, gradingResults })
@@ -178,8 +180,8 @@ export function App({ exam }: { exam: Exam }) {
         <div className="topbar-inner">
           <h1>
             <picture>
-              <source srcSet={`${import.meta.env.BASE_URL}logo-dark.svg`} media="(prefers-color-scheme: dark)" />
-              <img className="logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="rubric" width="237" height="60" />
+              <source srcSet="/rubric/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+              <img className="logo" src="/rubric/logo.svg" alt="rubric" width="237" height="60" />
             </picture>
           </h1>
         </div>
@@ -194,7 +196,6 @@ export function App({ exam }: { exam: Exam }) {
         </div>
         <div className="workspace">
           <AnswerArea
-            exam={exam}
             answers={answers}
             draftMessage={draftMessage}
             isModelAvailable={model.status !== 'unavailable'}
@@ -204,9 +205,8 @@ export function App({ exam }: { exam: Exam }) {
             onGrade={question => requestGrading([question])}
           />
           <aside className="sidebar" aria-label="채점">
-            <Scorecard exam={exam} answers={answers} hasStarted={hasStarted} />
+            <Scorecard answers={answers} hasStarted={hasStarted} />
             <GradingActions
-              exam={exam}
               answers={answers}
               hasStarted={hasStarted}
               isModelAvailable={model.status !== 'unavailable'}
