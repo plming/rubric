@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useRef } from 'react'
-import { Link } from 'react-router'
 import { isBlank, papers } from '../answer-sheet.ts'
 import { calculatePaperScore, calculateQuestionScore, findAnswer, type Answer, type Question } from '../domain.ts'
 import { exam } from '../exam.ts'
@@ -10,7 +9,11 @@ import { Score, TotalScore } from './Score.tsx'
 export const wideScreen = matchMedia('(min-width: 56.01rem)')
 
 /** 총점, 전공별 점수와 문항 번호 */
-export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStarted: boolean }) {
+export function Scorecard({ answers, hasStarted, onShowPaper }: {
+  answers: Answer[]
+  hasStarted: boolean
+  onShowPaper: (paper: Question['paper']) => void
+}) {
   const scorecardRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -46,7 +49,12 @@ export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStart
               </p>
               <div className="bubbles">
                 {questions.map(question => (
-                  <QuestionLink key={question.number} question={question} answer={findAnswer(answers, question)} />
+                  <QuestionLink
+                    key={question.number}
+                    question={question}
+                    answer={findAnswer(answers, question)}
+                    onShowPaper={onShowPaper}
+                  />
                 ))}
               </div>
             </Fragment>
@@ -54,9 +62,12 @@ export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStart
         })}
         <p className="pending-notice">
           {hasStarted && pending.length > 0 && (
-            <Link to={`?paper=${pending[0].paper}#answer-${pending[0].paper}-${pending[0].number}`}>
+            <a
+              href={`#answer-${pending[0].paper}-${pending[0].number}`}
+              onClick={() => onShowPaper(pending[0].paper)}
+            >
               채점 전인 {pending.length}문항({pendingPoints}점) 보기
-            </Link>
+            </a>
           )}
         </p>
       </div>
@@ -66,7 +77,11 @@ export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStart
 }
 
 /** 누르면 그 문항으로 가는 번호. 채점한 문항에는 표시를 겹친다. */
-function QuestionLink({ question, answer }: { question: Question; answer: Answer | undefined }) {
+function QuestionLink({ question, answer, onShowPaper }: {
+  question: Question
+  answer: Answer | undefined
+  onShowPaper: (paper: Question['paper']) => void
+}) {
   const { paper, number, points } = question
   const isWritten = !isBlank(answer)
   const score = answer?.gradingResults && calculateQuestionScore(question, answer.gradingResults)
@@ -74,13 +89,14 @@ function QuestionLink({ question, answer }: { question: Question; answer: Answer
     ? isWritten ? '작성함' : '미작성'
     : `${points}점 중 ${scoreFormat.format(score)}점`
   return (
-    <Link
+    <a
       className={isWritten ? 'bubble filled' : 'bubble'}
-      to={`?paper=${paper}#answer-${paper}-${number}`}
+      href={`#answer-${paper}-${number}`}
+      onClick={() => onShowPaper(paper)}
       aria-label={`전공 ${paper} ${number}번, ${description}`}
     >
       {number}
       {isWritten && score !== undefined && <Mark score={score} points={points} />}
-    </Link>
+    </a>
   )
 }

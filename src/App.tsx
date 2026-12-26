@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react'
-import { ScrollRestoration } from 'react-router'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { isBlank } from './answer-sheet.ts'
 import { AnswerArea } from './components/AnswerArea.tsx'
 import { GradingActions } from './components/GradingActions.tsx'
 import { PrepareDialog } from './components/PrepareDialog.tsx'
 import { Scorecard, wideScreen } from './components/Scorecard.tsx'
 import { findAnswer, upsertAnswer, type Answer, type CriterionGradingResult, type Question } from './domain.ts'
-import { readAnswers, saveAnswers } from './draft.ts'
+import { readAnswers, readView, saveAnswers, saveView, type View } from './draft.ts'
 import { exam } from './exam.ts'
 import { gradeCriterion } from './grade-criterion.ts'
 import { GraderStoppedError, loadGrader, type Grader } from './grader.ts'
@@ -21,8 +20,10 @@ type Model =
 
 let savedAnswers: Answer[] = []
 let savedDraftMessage = '이 브라우저에 자동으로 저장해요.'
+let savedView: View = { paper: 'A', scrollY: 0 }
 try {
   savedAnswers = readAnswers()
+  savedView = readView() ?? savedView
 } catch {
   savedDraftMessage = '저장한 답안을 불러오지 못했어요.'
 }
@@ -30,6 +31,19 @@ try {
 export function App() {
   const [answers, setAnswers] = useState(savedAnswers)
   const [draftMessage, setDraftMessage] = useState(savedDraftMessage)
+
+  const [activePaper, setActivePaper] = useState(savedView.paper)
+
+  // 새로고침하면 보던 곳으로 돌아간다.
+  useLayoutEffect(() => {
+    scrollTo(0, savedView.scrollY)
+  }, [])
+  // 휴대폰은 다른 앱으로 간 사이에 페이지를 닫기도 해서, 화면이 가려질 때 저장한다.
+  useEffect(() => {
+    const save = () => saveView({ paper: activePaper, scrollY })
+    document.addEventListener('visibilitychange', save)
+    return () => document.removeEventListener('visibilitychange', save)
+  }, [activePaper])
 
   const [model, setModel] = useState<Model>({ status: 'unavailable' })
   const [modelMessage, setModelMessage] = useState('채점할 수 있는지 확인하고 있어요.')
@@ -197,15 +211,17 @@ export function App() {
         <div className="workspace">
           <AnswerArea
             answers={answers}
+            activePaper={activePaper}
             draftMessage={draftMessage}
             isModelAvailable={model.status !== 'unavailable'}
             canGrade={!isPreparing && !grading}
             isGrading={Boolean(grading)}
+            onShowPaper={setActivePaper}
             onEdit={editAnswer}
             onGrade={question => requestGrading([question])}
           />
           <aside className="sidebar" aria-label="채점">
-            <Scorecard answers={answers} hasStarted={hasStarted} />
+            <Scorecard answers={answers} hasStarted={hasStarted} onShowPaper={setActivePaper} />
             <GradingActions
               answers={answers}
               hasStarted={hasStarted}
@@ -236,7 +252,6 @@ export function App() {
           )}
         </div>
       </main>
-      <ScrollRestoration />
     </>
   )
 }

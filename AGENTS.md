@@ -21,14 +21,13 @@
 | 채점 표시(동그라미·세모·빗금) | `src/components/Mark.tsx` |
 | 색, 글꼴 크기, 배치 | `src/style.css` |
 | 스크롤 중에 채점 미루기 | `src/scroll.ts` |
-| 전공 선택(`?paper=B`)과 문항 이동, 새로고침 뒤 스크롤 복원 | React Router: `src/main.tsx`의 라우터, `useSearchParams`, `Link`, `ScrollRestoration` |
 | 로고, 앱 아이콘, 공유 이미지 | `public/` |
 | 부분점수 하나를 채점하는 순서 | `src/grade-criterion.ts` |
 | 부분점수별 프롬프트 | `src/prompts/*.json`, `src/prompt.ts` |
 | 획 그리기, 모델에 보낼 그림 만들기 | `src/drawing.ts` |
 | 모델 이름과 파일 종류, 워커 실행, 모델 계산 | `src/model-files.ts`, `src/grader.ts`, `src/grader.worker.ts` |
 | 모델 파일 내려받기와 저장 | `src/model-storage.ts` |
-| 브라우저에 답안과 채점 결과 저장 | `src/draft.ts` |
+| 브라우저에 답안과 채점 결과, 보던 위치 저장 | `src/draft.ts` |
 
 - 다음 학년도나 과목을 지원할 때는 먼저 공식 문제지와 답안지에서 쪽 구분과 배점을 확인한다. 배점은 `src/exams/`의 시험별 JSON 파일에, 쪽 구분은 `answer-sheet.ts`에 반영하고, 양식 생성과 합계가 같은 문항 데이터를 사용하는지 검증한다. `index.html`의 제목과 설명도 함께 갱신한다. 화면의 소개 제목은 시험 데이터에서 가져온다.
 - 문항의 `rubric`에는 부분점수를 하나씩 나눠 적고, 합계를 문항 배점과 같게 한다.

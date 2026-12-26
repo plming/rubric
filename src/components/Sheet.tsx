@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 import { answerSheets } from '../answer-sheet.ts'
 import type { Question } from '../domain.ts'
 import { exam } from '../exam.ts'
@@ -29,14 +28,14 @@ export function Sheet({ paper, page, children }: { paper: Question['paper']; pag
         <nav className="sheet-pages" aria-label={`전공 ${paper} 답안지 쪽 이동`}>
           <span>쪽 번호</span>
           {[1, 2].map(number => (
-            <Link
+            <a
               key={number}
-              to={`?paper=${paper}#sheet-${paper}-${number}`}
+              href={`#sheet-${paper}-${number}`}
               aria-label={`${number}쪽`}
               aria-current={number === page ? 'page' : undefined}
             >
               {number}
-            </Link>
+            </a>
           ))}
         </nav>
         <div className="sheet-field">

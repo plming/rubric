@@ -1,4 +1,3 @@
-import { useSearchParams } from 'react-router'
 import { answerSheets, isBlank, papers } from '../answer-sheet.ts'
 import { findAnswer, type Answer, type Question } from '../domain.ts'
 import { exam } from '../exam.ts'
@@ -6,19 +5,17 @@ import { QuestionRow } from './QuestionRow.tsx'
 import { Sheet } from './Sheet.tsx'
 
 /** 전공 A와 B를 고르는 버튼과 답안지 */
-export function AnswerArea({ answers, draftMessage, isModelAvailable, canGrade, isGrading, onEdit, onGrade }: {
+export function AnswerArea({ answers, activePaper, draftMessage, isModelAvailable, canGrade, isGrading, onShowPaper, onEdit, onGrade }: {
   answers: Answer[]
+  activePaper: Question['paper']
   draftMessage: string
   isModelAvailable: boolean
   canGrade: boolean
   isGrading: boolean
+  onShowPaper: (paper: Question['paper']) => void
   onEdit: (answer: Answer) => void
   onGrade: (question: Question) => void
 }) {
-  // 보던 전공은 주소의 ?paper=B에 있어 새로고침해도 그대로다.
-  const [searchParams, setSearchParams] = useSearchParams()
-  const activePaper = searchParams.get('paper') === 'B' ? 'B' : 'A'
-
   return (
     <section className="answer-area" aria-label="답안지">
       <div className="answer-top">
@@ -36,7 +33,7 @@ export function AnswerArea({ answers, draftMessage, isModelAvailable, canGrade, 
                 aria-description={progress}
                 aria-controls={`sheets-${paper}`}
                 aria-pressed={paper === activePaper}
-                onClick={() => setSearchParams({ paper }, { replace: true, preventScrollReset: true })}
+                onClick={() => onShowPaper(paper)}
               >
                 <span>전공 {paper}</span>
                 <span className="paper-count">{progress}</span>
