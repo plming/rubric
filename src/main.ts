@@ -327,7 +327,7 @@ function renderTotals() {
 
 function createRubricList(question: Question, decisions: Decision[]) {
   const list = element('ul', '', 'rubric')
-  for (const { criterion, met, evidence, reason } of decisions) {
+  for (const { criterion, met, reason } of decisions) {
     const { requirement, points } = question.rubric[criterion - 1]
     const row = element('li')
     const verdict = element('span', '', 'verdict')
@@ -337,7 +337,7 @@ function createRubricList(question: Question, decisions: Decision[]) {
     const body = element('div')
     body.append(
       element('p', requirement),
-      element('p', evidence ? `답안의 “${evidence}”: ${reason}` : reason, 'reason'),
+      element('p', reason, 'reason'),
     )
     row.append(verdict, body, element('span', `${format.format(met ? points : 0)} / ${format.format(points)}점`, 'criterion-points'))
     list.append(row)
@@ -440,7 +440,7 @@ async function gradeQuestions(selected: Question[]) {
       runStatus.textContent = `전공 ${question.paper} ${question.number}번 채점 중 · ${index + 1}/${selected.length}`
       if (isBlank(question)) {
         grades.set(id, scoreDecisions(question, question.rubric.map((_, index) => ({
-          criterion: index + 1, met: false, evidence: '', reason: '답안을 작성하지 않았습니다.',
+          criterion: index + 1, met: false, reason: '답안을 작성하지 않았습니다.',
         }))))
         resultsDirty = true
       } else {

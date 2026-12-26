@@ -18,7 +18,6 @@
 | 로고, 앱 아이콘, 공유 이미지 | `public/` |
 | 부분점수 하나를 채점하는 순서, 문항 점수 계산 | `src/model.ts` |
 | 부분점수별 프롬프트 | `src/prompts/*.json`, `src/prompt.ts` |
-| 모델이 답안에 있는 구절만 인용하게 하기 | `src/quote.ts` |
 | 그림 답안을 그리는 칸, 모델에 보낼 그림 만들기 | `src/drawing.ts` |
 | 모델 이름과 파일 종류, 워커 실행, 모델 계산 | `src/model-files.ts`, `src/grader.ts`, `src/grader.worker.ts` |
 | 모델 파일 내려받기와 저장 | `src/model-storage.ts` |
@@ -28,7 +27,7 @@
 - 문항의 `rubric`에는 부분점수를 하나씩 나눠 적고, 합계를 문항 배점과 같게 한다.
 - 기본 기준은 평가원 공개 문제지를 직접 풀이해 만든 비공식 가답안이다. 새 학년도 기준을 작성할 때 표·그림·밑줄의 위치 표기를 원본과 대조하고, 기준 배점이 문항 배점과 같은지 검증한다. [2027 전공 A 문제지](https://cdn.kice.re.kr/27middle-im/27middle-im_22_2a.pdf), [2027 전공 B 문제지](https://cdn.kice.re.kr/27middle-im/27middle-im_22_3b.pdf)
 - 저장 형식을 바꿀 때는 버전을 검토하고, 기존 저장 답안이 계속 읽히거나 처리 방법이 명확히 표시되는지 확인한다. 저장 키에는 연도, 과목, 형식 버전이 들어간다. 현재 답안과 기준이 저장 당시와 일치할 때 판정 결과를 복원한다. 가채점은 번들 기준을 사용하며, 이전에 업로드한 사용자 기준의 점수는 불러오지 않는다.
-- 글과 그림을 모두 Qwen3.5 0.8B 하나로 채점한다. 글 답안은 나누지 않고 전체를 보내며, 부분점수 하나에 입력을 한 번만 보낸다. 말로 설명하는 답과 그림은 모델이 `{"isCorrect":` 다음에 true와 false 중 무엇을 내는지 읽는다. 값을 쓰는 답은 모델이 답안에서 해당 답을 인용하고 정답을 다시 적은 뒤, 둘이 같다고 하는지 읽는다. 인용은 답안에 있는 구절로 제한하고, 앱은 인용 사이의 고정된 문장만 넣는다. 답안과 기준은 브라우저에서 처리하며 외부 채점 API 연동이나 런타임 서버 의존성을 추가하지 않는다. [모델 파일](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX-OPT)
+- 글과 그림을 모두 Qwen3.5 0.8B 하나로 채점한다. 글 답안은 나누지 않고 전체를 보내며, 부분점수 하나에 프롬프트를 한 번만 보낸다. 모델이 `{"isCorrect":` 다음에 true와 false 중 무엇을 내는지 읽는다. 답안과 기준은 브라우저에서 처리하며 외부 채점 API 연동이나 런타임 서버 의존성을 추가하지 않는다. [모델 파일](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX-OPT)
 - `src/prompts/2027-informatics-computer-drawing.json`의 `promptVectors`는 OR 게이트 그림을 채점하도록 학습한 프롬프트 벡터다. 모델 파일의 종류(`dtype`), 질문, 그림을 만드는 방법(`renderForModel`)을 바꾸면 다시 학습해야 한다. 학습에는 [DLC-OD](https://doi.org/10.5281/zenodo.22553254)(CC BY 4.0)의 손그림 게이트, [EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset)의 손글씨, 코드로 그린 게이트를 썼다.
 - AI는 부분점수마다 정답 또는 오답을 판정한다. 답이 빈 부분점수는 모델에 묻지 않고 오답으로 한다. 스크롤 중에는 다음 부분점수의 채점을 늦춘다. 문항 단위로 결과를 화면에 반영하고, 채점 종료나 페이지 이탈 시 변경된 결과를 저장한다.
 - 전공 B 2번의 논리 게이트처럼 그림으로 답하는 부분점수는 `rubric`에 `isDrawing`을 적고, 그 부분점수의 질문과 `promptVectors`를 `src/prompts/2027-informatics-computer-drawing.json`에 넣는다. 그린 것이 없으면 글 답안으로 채점한다.

@@ -30,9 +30,9 @@ export function restoreResults(storage: Storage, questions: Question[], answers:
     for (const value of record.decisions) {
       if (!isRecord(value) || typeof value.criterion !== 'number' ||
           !Number.isInteger(value.criterion) || value.criterion < 1 || value.criterion > question.rubric.length ||
-          typeof value.met !== 'boolean' || typeof value.evidence !== 'string' || typeof value.reason !== 'string') continue
-      const { criterion, met, evidence, reason } = value
-      decisions.set(criterion, { criterion, met, evidence, reason })
+          typeof value.met !== 'boolean' || typeof value.reason !== 'string') continue
+      const { criterion, met, reason } = value
+      decisions.set(criterion, { criterion, met, reason })
     }
     if (decisions.size) restored.set(id, scoreDecisions(question, [...decisions.values()]))
   }
