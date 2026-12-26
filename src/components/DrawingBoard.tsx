@@ -32,12 +32,17 @@ export function DrawingBoard({ name, strokes, isReadOnly, onChange }: {
     drawStrokes(context, current ? [...strokes, current] : strokes, width, 0, 0, 2.5 * devicePixelRatio)
   }
 
-  // 획이 바뀌거나 칸의 크기가 바뀌면 다시 그린다.
+  // 획이나 칸의 크기, 화면 모드(라이트·다크)가 바뀌면 다시 그린다.
   useEffect(() => {
     paint()
     const observer = new ResizeObserver(paint)
     observer.observe(canvasRef.current!)
-    return () => observer.disconnect()
+    const darkMode = matchMedia('(prefers-color-scheme: dark)')
+    darkMode.addEventListener('change', paint)
+    return () => {
+      observer.disconnect()
+      darkMode.removeEventListener('change', paint)
+    }
   }, [strokes])
 
   function addPoint({ clientX, clientY }: { clientX: number; clientY: number }) {

@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="2027학년도 중등 임용 정보·컴퓨터 전공 A·B 가채점. 답안은 서버로 보내지 않고 브라우저에서 채점합니다.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d1e22" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="rubric | 임용 가채점">
   <meta property="og:description" content="2027학년도 중등 임용 정보·컴퓨터 전공 A·B 가채점. 답안은 서버로 보내지 않고 브라우저에서 채점합니다.">
@@ -23,7 +24,12 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <h1><img class="logo" src="/logo.svg" alt="rubric" width="237" height="60" /></h1>
+      <h1>
+        <picture>
+          <source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img class="logo" src="/logo.svg" alt="rubric" width="237" height="60" />
+        </picture>
+      </h1>
     </div>
   </header>
   <main>
