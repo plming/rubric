@@ -19,17 +19,9 @@ type Model =
   | { status: 'preparing'; controller: AbortController; isStored: boolean }
   | { status: 'ready'; grader: Grader }
 
-let savedAnswers: Answer[] = []
-let savedDraftMessage = '이 브라우저에 자동으로 저장해요.'
-try {
-  savedAnswers = readAnswers()
-} catch {
-  savedDraftMessage = '저장한 답안을 불러오지 못했어요.'
-}
-
 export function App() {
-  const [answers, setAnswers] = useState(savedAnswers)
-  const [draftMessage, setDraftMessage] = useState(savedDraftMessage)
+  const [answers, setAnswers] = useState(readAnswers)
+  const [draftMessage, setDraftMessage] = useState('이 브라우저에 자동으로 저장해요.')
 
   const [model, setModel] = useState<Model>({ status: 'unavailable' })
   const [modelMessage, setModelMessage] = useState('채점할 수 있는지 확인하고 있어요.')
@@ -44,7 +36,7 @@ export function App() {
   const [grading, setGrading] = useState<AbortController>()
   const [gradingMessage, setGradingMessage] = useState('')
   /** 한 번이라도 채점했는지. 채점한 답안을 고쳐 결과가 사라져도 그대로 true다. */
-  const [hasStarted, setHasStarted] = useState(savedAnswers.some(answer => answer.gradingResults))
+  const [hasStarted, setHasStarted] = useState(answers.some(answer => answer.gradingResults))
 
   function changeAnswers(next: Answer[]) {
     setAnswers(next)
