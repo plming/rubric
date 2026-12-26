@@ -3,27 +3,22 @@ import { questionId } from './draft.ts'
 
 /** 모든 문항이 함께 쓰는 지시문. 답의 종류에 따라 하나를 고른다. */
 export const instructions = {
-  value: `You grade one short exam answer. Compare the student answer with the correct answer.
-Reply {"isCorrect": true} only if the student answer has the same meaning as the correct answer. A different value, a different order, a missing part, an unrelated text or a blank answer is {"isCorrect": false}.`,
-  explanation: `You grade one short exam answer. Accepted answers are separated by " / ".
-Reply {"isCorrect": true} if the student answer has the same meaning as an accepted answer, even if it is worded differently. A different value, a different order, a missing part, an unrelated text or a blank answer is {"isCorrect": false}.`,
+  value: `You grade one question of an exam. The student wrote the answers to several questions in one text. Only the part that answers the given question matters. The other parts answer other questions, so ignore them.
+Reply {"isCorrect": true} if that part gives the correct answer, even if it is written differently. If it gives another answer, or nothing in the text answers the question, reply {"isCorrect": false}.`,
+  explanation: `You grade one question of an exam. The student wrote the answers to several questions in one text. Only the part that answers the given question matters. The other parts answer other questions, so ignore them.
+Reply {"isCorrect": true} if that part has the required content, even if it is worded differently. If it says something else, or nothing in the text answers the question, reply {"isCorrect": false}.`,
 }
 
 export type Prompt = {
-  /** 답안지에서 이 답을 가리키는 이름. 답안을 자를 때 쓴다. */
-  label: string
-  /** 정답. 답안을 자를 때 쓴다. */
-  answer: string
   /** 정해진 값을 쓰는 답이면 value, 말로 설명하는 답이면 explanation */
   answerType: keyof typeof instructions
-  /** {text} 자리에 답안을 넣는다. */
+  /** {text} 자리에 답안 전체를 넣는다. */
   question: string
 }
 
-/** Question.rubric과 순서와 길이가 같다. */
-export async function loadPrompts(question: Question): Promise<Prompt[]> {
+export async function loadPrompt(question: Question, criterion: number) {
   const { default: prompts } = await import('./prompts/2027-informatics-computer.json')
-  return question.rubric.map((_, index) => (prompts as Record<string, Prompt>)[`${questionId(question)}-${index + 1}`])
+  return (prompts as Record<string, Prompt>)[`${questionId(question)}-${criterion}`]
 }
 
 export async function drawingPrompt(question: Question, criterion: number) {

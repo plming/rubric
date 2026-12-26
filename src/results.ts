@@ -4,7 +4,7 @@ import { exam } from './exam.ts'
 import { scoreDecisions, type Decision, type Grade } from './model.ts'
 import { isRecord } from './is-record.ts'
 
-const key = `self-grading:${exam.schoolYear}:${exam.subject}:results:v2`
+const key = `self-grading:${exam.schoolYear}:${exam.subject}:results:v3`
 
 function signature(questions: Question[]): string {
   return JSON.stringify(questions)
@@ -30,9 +30,9 @@ export function restoreResults(storage: Storage, questions: Question[], answers:
     for (const value of record.decisions) {
       if (!isRecord(value) || typeof value.criterion !== 'number' ||
           !Number.isInteger(value.criterion) || value.criterion < 1 || value.criterion > question.rubric.length ||
-          typeof value.met !== 'boolean' || typeof value.evidence !== 'string' || typeof value.reason !== 'string') continue
-      const { criterion, met, evidence, reason } = value
-      decisions.set(criterion, { criterion, met, evidence, reason })
+          typeof value.met !== 'boolean' || typeof value.reason !== 'string') continue
+      const { criterion, met, reason } = value
+      decisions.set(criterion, { criterion, met, reason })
     }
     if (decisions.size) restored.set(id, scoreDecisions(question, [...decisions.values()]))
   }
