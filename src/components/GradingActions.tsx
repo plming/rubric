@@ -43,14 +43,14 @@ export function GradingActions({
   }
 
   let hint = ''
-  if (modelStatus === 'ready' && !hasStarted) hint = '공란은 0점으로 채점합니다.'
-  if (modelStatus !== 'preparing' && !pending.length && !gradingMessage) hint = '채점이 완료되었습니다.'
+  if (modelStatus === 'ready' && !hasStarted) hint = '빈칸은 0점으로 채점해요.'
+  if (modelStatus !== 'preparing' && !pending.length && !gradingMessage) hint = '채점을 마쳤어요.'
 
   return (
     <section ref={sectionRef} className="grading-actions" aria-label="채점 실행">
       {modelStatus === 'preparing' && (
         <div className="download">
-          <progress max="100" value={downloadPercent} aria-label="모델 준비 진행률" />
+          <progress max="100" value={downloadPercent} aria-label="AI 준비 진행률" />
           <span id="download-percent" aria-hidden="true">{downloadPercent !== undefined && `${downloadPercent}%`}</span>
         </div>
       )}
@@ -65,16 +65,16 @@ export function GradingActions({
         </button>
         {modelStatus === 'ready' && !isGrading && pending.length > 0 && (
           <button id="grade" className="primary" type="button" aria-describedby="grade-hint" onClick={gradePending}>
-            {hasStarted ? '남은 문항 채점' : '채점 시작'}
+            {hasStarted ? '남은 문항 채점하기' : '전체 채점하기'}
           </button>
         )}
         {(modelStatus === 'stored' || modelStatus === 'notStored') && (
           <button id="prepare" className={pending.length ? 'primary' : undefined} type="button" onClick={onPrepare}>
-            {modelStatus === 'stored' ? '저장된 모델 불러오기' : `AI 채점 준비 · 약 ${modelSize}`}
+            {modelStatus === 'stored' ? 'AI 다시 불러오기' : `AI 내려받기 · 약 ${modelSize}`}
           </button>
         )}
         {(isGrading || modelStatus === 'preparing') && (
-          <button type="button" onClick={onCancel}>취소</button>
+          <button type="button" onClick={onCancel}>멈추기</button>
         )}
       </div>
       <p id="grade-hint" className="status">{hint}</p>

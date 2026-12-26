@@ -54,12 +54,12 @@ export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStart
         <p className="pending-notice">
           {hasStarted && pending.length > 0 && (
             <a href={`#answer-${pending[0].paper}-${pending[0].number}`}>
-              {pending.length}문항 {pendingPoints}점은 채점 전입니다
+              채점 전인 {pending.length}문항({pendingPoints}점) 보기
             </a>
           )}
         </p>
       </div>
-      <p className="notice">비공식 가답안으로 채점하므로 실제 점수와 다를 수 있습니다.</p>
+      <p className="notice">비공식 가답안으로 채점해서 실제 점수와 다를 수 있어요.</p>
     </section>
   )
 }

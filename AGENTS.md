@@ -41,6 +41,7 @@
 
 - 검은색은 응시생이 쓴 것(답안, 마킹), 빨간색은 rubric이 하는 일(채점 버튼, 점수, 채점 표시)에만 쓴다. 분홍·보라·주황·파랑은 답안지 쪽마다 다른 인쇄색이다.
 - 다크 모드는 기기 설정을 따른다. 색은 `src/style.css`의 변수로만 쓰고, 변수를 더하거나 바꿀 때는 `prefers-color-scheme: dark`의 값도 함께 정한다. 다크 모드에서는 검은색 대신 밝은 회색이 응시생이 쓴 것이다. 화면 바탕색(`--paper`)을 바꾸면 `index.html`의 `theme-color`도, 로고를 바꾸면 `public/logo-dark.svg`도 함께 바꾼다.
+- 문구는 [토스의 라이팅 원칙](https://toss.tech/article/8-writing-principles-of-toss)과 [에러 메시지 원칙](https://toss.tech/article/how-to-write-error-message)을 따른다. 해요체로 짧게 쓰고, 버튼에는 누르면 일어날 일을 적는다. 화면에서는 '모델' 대신 'AI'라고 쓴다. 실패를 알릴 때는 이어서 할 일을 함께 적는다. 답안지에 인쇄된 글은 실제 답안지대로 둔다.
 - 글꼴은 외부 CDN 없이 `src/fonts.css`에서 빌드에 포함한다. 화면과 답안지는 Gothic A1, 답안은 나눔명조, 코드나 식을 쓰는 문항의 답안은 IBM Plex Mono, 점수는 Nanum Pen Script이다.
 
 ## 변경 후 확인
