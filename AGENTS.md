@@ -16,7 +16,7 @@
 | 답안지, 입력 상태, 채점 실행·취소와 합계 | `index.html`, `src/main.ts`, `src/style.css` |
 | 채점 표시(동그라미·세모·빗금) | `src/marks.ts` |
 | 로고, 앱 아이콘, 공유 이미지 | `public/` |
-| 부분점수 하나를 채점하는 순서 | `src/model.ts` |
+| 부분점수 하나를 채점하는 순서 | `src/grade-criterion.ts` |
 | 부분점수별 프롬프트 | `src/prompts/*.json`, `src/prompt.ts` |
 | 그림 답안을 그리는 칸, 모델에 보낼 그림 만들기 | `src/drawing.ts` |
 | 모델 이름과 파일 종류, 워커 실행, 모델 계산 | `src/model-files.ts`, `src/grader.ts`, `src/grader.worker.ts` |

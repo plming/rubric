@@ -15,14 +15,14 @@ export type Prompt = {
   question: string
 }
 
-export async function loadPrompt(question: Question, criterion: number) {
+export async function loadPrompt(question: Question, criterionNumber: number) {
   const { default: prompts } = await import('./prompts/2027-informatics-computer.json')
-  return (prompts as Record<string, Prompt>)[`${question.paper}-${question.number}-${criterion}`]
+  return (prompts as Record<string, Prompt>)[`${question.paper}-${question.number}-${criterionNumber}`]
 }
 
-export async function drawingPrompt(question: Question, criterion: number) {
+export async function drawingPrompt(question: Question, criterionNumber: number) {
   const { default: prompts } = await import('./prompts/2027-informatics-computer-drawing.json')
-  const prompt = (prompts as Record<string, { question: string; promptVectors: string }>)[`${question.paper}-${question.number}-${criterion}`]
+  const prompt = (prompts as Record<string, { question: string; promptVectors: string }>)[`${question.paper}-${question.number}-${criterionNumber}`]
   const bytes = Uint8Array.from(atob(prompt.promptVectors), character => character.charCodeAt(0))
   return { question: prompt.question, promptVectors: new Float32Array(bytes.buffer) }
 }
