@@ -1,87 +1,9 @@
 import type { Stroke } from './domain.ts'
 
 /** 그림 칸의 너비를 1로 볼 때의 높이 */
-const drawingHeight = 0.6
+export const drawingHeight = 0.6
 
-export function createDrawingBoard(strokes: Stroke[], name: string, change: (strokes: Stroke[]) => void) {
-  const canvas = document.createElement('canvas')
-  canvas.setAttribute('role', 'img')
-  canvas.setAttribute('aria-label', name)
-  canvas.style.aspectRatio = String(1 / drawingHeight)
-  const undo = document.createElement('button')
-  undo.type = 'button'
-  undo.textContent = '되돌리기'
-  undo.addEventListener('click', () => {
-    strokes = strokes.slice(0, -1)
-    paint()
-    change(strokes)
-  })
-  const element = document.createElement('div')
-  element.className = 'drawing-board'
-  const hint = document.createElement('p')
-  hint.textContent = '그림은 여기에 그리세요.'
-  element.append(canvas, hint, undo)
-  let current: Stroke | undefined
-  let readOnly = false
-
-  function paint() {
-    undo.hidden = !strokes.length
-    hint.hidden = Boolean(strokes.length || current)
-    const width = Math.round(canvas.clientWidth * devicePixelRatio)
-    if (!width) return
-    const height = Math.round(width * drawingHeight)
-    const context = canvas.getContext('2d')!
-    // 크기를 다시 정하면 메모리도 새로 잡으므로, 크기가 바뀌지 않으면 지우기만 한다.
-    if (canvas.width === width && canvas.height === height) {
-      context.clearRect(0, 0, width, height)
-    } else {
-      canvas.width = width
-      canvas.height = height
-    }
-    context.strokeStyle = getComputedStyle(canvas).color
-    drawStrokes(context, current ? [...strokes, current] : strokes, width, 0, 0, 2.5 * devicePixelRatio)
-  }
-
-  function addPoint(event: PointerEvent) {
-    const { left, top, width } = canvas.getBoundingClientRect()
-    const round = (value: number) => Math.round(value * 1000) / 1000
-    current?.push([round((event.clientX - left) / width), round((event.clientY - top) / width)])
-  }
-
-  canvas.addEventListener('pointerdown', event => {
-    if (readOnly || !event.isPrimary || event.button !== 0) return
-    event.preventDefault()
-    canvas.setPointerCapture(event.pointerId)
-    current = []
-    addPoint(event)
-    paint()
-  })
-  canvas.addEventListener('pointermove', event => {
-    if (!current || !event.isPrimary) return
-    for (const point of event.getCoalescedEvents?.() ?? [event]) addPoint(point)
-    paint()
-  })
-  for (const name of ['pointerup', 'pointercancel'] as const) {
-    canvas.addEventListener(name, event => {
-      if (!current || !event.isPrimary) return
-      strokes = [...strokes, current]
-      current = undefined
-      paint()
-      change(strokes)
-    })
-  }
-  new ResizeObserver(paint).observe(canvas)
-
-  return {
-    element,
-    setReadOnly(value: boolean) {
-      readOnly = value
-      undo.disabled = value
-    },
-  }
-}
-
-function drawStrokes(
+export function drawStrokes(
   context: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   strokes: Stroke[], scale: number, offsetX: number, offsetY: number, lineWidth: number,
 ) {

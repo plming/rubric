@@ -17,3 +17,22 @@ export function readAnswers(): Answer[] {
 export function saveAnswers(answers: Answer[]) {
   localStorage.setItem(key, JSON.stringify({ gradedWith, answers }))
 }
+
+const positionKey = `self-grading:${exam.schoolYear}:${exam.subject}:position`
+
+/** 마지막으로 보던 답안지나 답안 칸의 id. 없으면 빈 문자열이다. */
+export function readPosition(): string {
+  try {
+    return localStorage.getItem(positionKey) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function savePosition(id: string) {
+  try {
+    localStorage.setItem(positionKey, id)
+  } catch {
+    // 위치를 저장하지 못해도 답안지는 그대로 쓸 수 있다.
+  }
+}
