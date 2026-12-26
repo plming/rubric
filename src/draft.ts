@@ -3,7 +3,7 @@ import { exam } from './exam.ts'
 
 const key = `self-grading:${exam.schoolYear}:${exam.subject}:answers:v2`
 /** 모델이나 프롬프트를 바꾸면 올린다. 답안은 남고 옛 채점 결과만 버려진다. */
-const gradingVersion = 1
+const gradingVersion = 2
 const gradedWith = JSON.stringify([gradingVersion, exam.questions])
 
 export function readAnswers(): Answer[] {
