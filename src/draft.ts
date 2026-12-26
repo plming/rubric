@@ -1,4 +1,4 @@
-import type { Answer } from './domain.ts'
+import type { Answer, Question } from './domain.ts'
 import { exam } from './exam.ts'
 
 const key = `self-grading:${exam.schoolYear}:${exam.subject}:answers:v2`
@@ -18,21 +18,25 @@ export function saveAnswers(answers: Answer[]) {
   localStorage.setItem(key, JSON.stringify({ gradedWith, answers }))
 }
 
-const positionKey = `self-grading:${exam.schoolYear}:${exam.subject}:position`
+/** 새로고침해도 그대로 있어야 하는 화면 위치 */
+type View = { paper: Question['paper']; scrollY: number }
 
-/** 마지막으로 보던 답안지나 답안 칸의 id. 없으면 빈 문자열이다. */
-export function readPosition(): string {
+const viewKey = `self-grading:${exam.schoolYear}:${exam.subject}:view`
+
+export function readView(): View {
+  const firstView: View = { paper: 'A', scrollY: 0 }
   try {
-    return localStorage.getItem(positionKey) ?? ''
+    const stored = sessionStorage.getItem(viewKey)
+    return stored ? JSON.parse(stored) as View : firstView
   } catch {
-    return ''
+    return firstView
   }
 }
 
-export function savePosition(id: string) {
+export function saveView(view: View) {
   try {
-    localStorage.setItem(positionKey, id)
+    sessionStorage.setItem(viewKey, JSON.stringify(view))
   } catch {
-    // 위치를 저장하지 못해도 답안지는 그대로 쓸 수 있다.
+    // 저장하지 못해도 답안지는 그대로 쓸 수 있다.
   }
 }

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { answerSheets, isBlank } from '../answer-sheet.ts'
 import { calculateQuestionScore, type Answer, type CriterionGradingResult, type Question } from '../domain.ts'
-import { savePosition } from '../draft.ts'
 import { DrawingBoard } from './DrawingBoard.tsx'
 import { Mark, scoreFormat } from './Mark.tsx'
 
@@ -47,10 +46,6 @@ export function QuestionRow({ question, answer, isModelAvailable, canGrade, isGr
           aria-label={`전공 ${paper} ${number}번 ${isShort ? '기입형' : '서술형'} 답안`}
           value={text}
           readOnly={isGrading}
-          onFocus={() => {
-            savePosition(inputId)
-            history.replaceState(null, '', `#${inputId}`)
-          }}
           onChange={event => onEdit({ paper, number, text: event.target.value, drawing })}
         />
         {rubric.some(criterion => criterion.isDrawing) && (
