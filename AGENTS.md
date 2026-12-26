@@ -13,8 +13,8 @@
 | 시행 학년도, 과목명, 문항과 배점, 부분점수 기준 | `src/exams/*.json` |
 | 시험 데이터 불러오기와 배점 합계 검사 | `src/exam.ts` |
 | 교시, 답안지 쪽 구성, 코드를 쓰는 문항 | `src/answer-sheet.ts` |
-| 제목과 설명처럼 바뀌지 않는 화면 | `index.html` |
-| 화면의 시작점, 답안·모델·채점 상태, 채점 실행·취소 | `src/main.tsx`, `src/App.tsx` |
+| 브라우저 탭 제목, 검색·공유용 설명, 아이콘 | `index.html` |
+| 화면의 시작점, 로고와 소개 글, 답안·모델·채점 상태, 채점 실행·취소 | `src/main.tsx`, `src/App.tsx` |
 | 전공 선택과 답안지, 문항 한 칸, 그림 답안을 그리는 칸 | `src/components/AnswerArea.tsx`, `Sheet.tsx`, `QuestionRow.tsx`, `DrawingBoard.tsx` |
 | 점수표와 점수, 채점 버튼과 안내 문구 | `src/components/Scorecard.tsx`, `Score.tsx`, `GradingActions.tsx` |
 | AI를 받을지 묻는 팝업 | `src/components/PrepareDialog.tsx` |
@@ -29,7 +29,7 @@
 | 모델 파일 내려받기와 저장 | `src/model-storage.ts` |
 | 브라우저에 답안과 채점 결과, 보던 위치 저장 | `src/draft.ts` |
 
-- 다음 학년도나 과목을 지원할 때는 먼저 공식 문제지와 답안지에서 쪽 구분과 배점을 확인한다. 배점은 `src/exams/`의 시험별 JSON 파일에, 쪽 구분은 `answer-sheet.ts`에 반영하고, 양식 생성과 합계가 같은 문항 데이터를 사용하는지 검증한다. HTML의 제목과 설명도 함께 갱신한다.
+- 다음 학년도나 과목을 지원할 때는 먼저 공식 문제지와 답안지에서 쪽 구분과 배점을 확인한다. 배점은 `src/exams/`의 시험별 JSON 파일에, 쪽 구분은 `answer-sheet.ts`에 반영하고, 양식 생성과 합계가 같은 문항 데이터를 사용하는지 검증한다. `index.html`의 제목과 설명도 함께 갱신한다. 화면의 소개 제목은 시험 데이터에서 가져온다.
 - 문항의 `rubric`에는 부분점수를 하나씩 나눠 적고, 합계를 문항 배점과 같게 한다.
 - 기본 기준은 평가원 공개 문제지를 직접 풀이해 만든 비공식 가답안이다. 새 학년도 기준을 작성할 때 표·그림·밑줄의 위치 표기를 원본과 대조하고, 기준 배점이 문항 배점과 같은지 검증한다. [2027 전공 A 문제지](https://cdn.kice.re.kr/27middle-im/27middle-im_22_2a.pdf), [2027 전공 B 문제지](https://cdn.kice.re.kr/27middle-im/27middle-im_22_3b.pdf)
 - 저장 형식을 바꿀 때는 버전을 검토하고, 기존 저장 답안이 계속 읽히거나 처리 방법이 명확히 표시되는지 확인한다. 저장 키에는 연도, 과목, 형식 버전이 들어간다. 채점 결과는 답안과 함께 저장하고, 시험 데이터가 바뀌면 답안만 남긴다. 모델이나 프롬프트를 바꿔 옛 채점 결과를 버려야 하면 `draft.ts`의 `gradingVersion`을 올린다.
