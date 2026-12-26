@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef } from 'react'
+import { Link } from 'react-router'
 import { isBlank, papers } from '../answer-sheet.ts'
 import { calculatePaperScore, calculateQuestionScore, findAnswer, type Answer, type Question } from '../domain.ts'
 import { exam } from '../exam.ts'
@@ -45,7 +46,11 @@ export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStart
               </p>
               <div className="bubbles">
                 {questions.map(question => (
-                  <QuestionLink key={question.number} question={question} answer={findAnswer(answers, question)} />
+                  <QuestionLink
+                    key={question.number}
+                    question={question}
+                    answer={findAnswer(answers, question)}
+                  />
                 ))}
               </div>
             </Fragment>
@@ -53,9 +58,9 @@ export function Scorecard({ answers, hasStarted }: { answers: Answer[]; hasStart
         })}
         <p className="pending-notice">
           {hasStarted && pending.length > 0 && (
-            <a href={`#answer-${pending[0].paper}-${pending[0].number}`}>
+            <Link to={`?paper=${pending[0].paper}#answer-${pending[0].paper}-${pending[0].number}`}>
               채점 전인 {pending.length}문항({pendingPoints}점) 보기
-            </a>
+            </Link>
           )}
         </p>
       </div>
@@ -73,13 +78,13 @@ function QuestionLink({ question, answer }: { question: Question; answer: Answer
     ? isWritten ? '작성함' : '미작성'
     : `${points}점 중 ${scoreFormat.format(score)}점`
   return (
-    <a
+    <Link
       className={isWritten ? 'bubble filled' : 'bubble'}
-      href={`#answer-${paper}-${number}`}
+      to={`?paper=${paper}#answer-${paper}-${number}`}
       aria-label={`전공 ${paper} ${number}번, ${description}`}
     >
       {number}
       {isWritten && score !== undefined && <Mark score={score} points={points} />}
-    </a>
+    </Link>
   )
 }

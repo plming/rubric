@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
+import { ScrollRestoration } from 'react-router'
 import { isBlank } from './answer-sheet.ts'
 import { AnswerArea } from './components/AnswerArea.tsx'
 import { GradingActions } from './components/GradingActions.tsx'
 import { PrepareDialog } from './components/PrepareDialog.tsx'
 import { Scorecard, wideScreen } from './components/Scorecard.tsx'
 import { findAnswer, upsertAnswer, type Answer, type CriterionGradingResult, type Question } from './domain.ts'
-import { readAnswers, saveAnswers } from './draft.ts'
 import { exam } from './exam.ts'
 import { gradeCriterion } from './grade-criterion.ts'
 import { GraderStoppedError, loadGrader, type Grader } from './grader.ts'
 import { isModelStored } from './model-storage.ts'
 import { delayGrading, waitForScrollEnd } from './scroll.ts'
+import { useAnswers } from './useAnswers.ts'
 
 /** unavailable은 아직 확인하지 못했거나 이 브라우저에서 쓸 수 없는 상태다. */
 type Model =
@@ -18,17 +19,8 @@ type Model =
   | { status: 'preparing'; controller: AbortController; isStored: boolean }
   | { status: 'ready'; grader: Grader }
 
-let savedAnswers: Answer[] = []
-let savedDraftMessage = '이 브라우저에 자동으로 저장해요.'
-try {
-  savedAnswers = readAnswers()
-} catch {
-  savedDraftMessage = '저장한 답안을 불러오지 못했어요.'
-}
-
 export function App() {
-  const [answers, setAnswers] = useState(savedAnswers)
-  const [draftMessage, setDraftMessage] = useState(savedDraftMessage)
+  const { answers, changeAnswers, draftMessage } = useAnswers()
 
   const [model, setModel] = useState<Model>({ status: 'unavailable' })
   const [modelMessage, setModelMessage] = useState('채점할 수 있는지 확인하고 있어요.')
@@ -43,24 +35,14 @@ export function App() {
   const [grading, setGrading] = useState<AbortController>()
   const [gradingMessage, setGradingMessage] = useState('')
   /** 한 번이라도 채점했는지. 채점한 답안을 고쳐 결과가 사라져도 그대로 true다. */
-  const [hasStarted, setHasStarted] = useState(savedAnswers.some(answer => answer.gradingResults))
-
-  function changeAnswers(next: Answer[]) {
-    setAnswers(next)
-    try {
-      saveAnswers(next)
-      setDraftMessage('이 브라우저에 자동으로 저장해요.')
-    } catch {
-      setDraftMessage('답안을 저장하지 못했어요. 창을 닫기 전에 복사해 두세요.')
-    }
-  }
+  const [hasStarted, setHasStarted] = useState(answers.some(answer => answer.gradingResults))
 
   function editAnswer(answer: Answer) {
     changeAnswers(upsertAnswer(answers, answer))
     setGradingMessage('')
   }
 
-  async function checkModel() {
+  async function checkModel(controller: AbortController) {
     // 실행 엔진의 JSPI 빌드가 쓰는 기능
     const hasJspi = 'Suspending' in WebAssembly
     if (!hasJspi || !await navigator.gpu?.requestAdapter().catch(() => null)) {
@@ -68,8 +50,10 @@ export function App() {
       return
     }
     try {
-      if (await isModelStored()) {
-        await loadModel(true)
+      const isStored = await isModelStored()
+      if (controller.signal.aborted) return
+      if (isStored) {
+        await loadModel(true, controller)
       } else {
         setModel({ status: 'notStored' })
         setModelMessage('')
@@ -80,8 +64,7 @@ export function App() {
     }
   }
 
-  async function loadModel(isStored: boolean) {
-    const controller = new AbortController()
+  async function loadModel(isStored: boolean, controller = new AbortController()) {
     setModel({ status: 'preparing', controller, isStored })
     setModelMessage(isStored
       ? '채점을 준비하고 있어요.'
@@ -163,52 +146,78 @@ export function App() {
     if (isComplete && questions.length > 1 && !wideScreen.matches) document.getElementById('scorecard')!.togglePopover(true)
   }
 
-  useEffect(() => void checkModel(), [])
+  useEffect(() => {
+    const controller = new AbortController()
+    checkModel(controller)
+    return () => controller.abort()
+  }, [])
 
   // 저장된 AI를 불러오는 동안에는 채점하기를 누른 뒤에만 진행 상황을 보여 준다.
   const isPreparing = model.status === 'preparing' && (!model.isStored || Boolean(requested))
 
   return (
-    <div className="workspace">
-      <AnswerArea
-        answers={answers}
-        draftMessage={draftMessage}
-        isModelAvailable={model.status !== 'unavailable'}
-        canGrade={!isPreparing && !grading}
-        isGrading={Boolean(grading)}
-        onEdit={editAnswer}
-        onGrade={question => requestGrading([question])}
-      />
-      <aside className="sidebar" aria-label="채점">
-        <Scorecard answers={answers} hasStarted={hasStarted} />
-        <GradingActions
-          answers={answers}
-          hasStarted={hasStarted}
-          isModelAvailable={model.status !== 'unavailable'}
-          isPreparing={isPreparing}
-          modelMessage={model.status === 'preparing' && !isPreparing ? '' : modelMessage}
-          downloadPercent={downloadPercent}
-          isGrading={Boolean(grading)}
-          gradingMessage={gradingMessage}
-          onGrade={requestGrading}
-          onCancel={() => {
-            if (model.status === 'preparing') model.controller.abort()
-            grading?.abort()
-          }}
-        />
-      </aside>
-      {isDialogOpen && (
-        <PrepareDialog
-          onClose={() => {
-            setIsDialogOpen(false)
-            setRequested(undefined)
-          }}
-          onConfirm={() => {
-            setIsDialogOpen(false)
-            loadModel(false)
-          }}
-        />
-      )}
-    </div>
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <h1>
+            <picture>
+              <source srcSet="/rubric/logo-dark.svg" media="(prefers-color-scheme: dark)" />
+              <img className="logo" src="/rubric/logo.svg" alt="rubric" width="237" height="60" />
+            </picture>
+          </h1>
+        </div>
+      </header>
+      <main>
+        <div className="intro">
+          <h2>{exam.schoolYear}학년도 {exam.subject} 임용 가채점</h2>
+          <p>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+            답안을 서버로 보내지 않고 이 기기에서 채점해요.
+          </p>
+        </div>
+        <div className="workspace">
+          <AnswerArea
+            answers={answers}
+            draftMessage={draftMessage}
+            isModelAvailable={model.status !== 'unavailable'}
+            canGrade={!isPreparing && !grading}
+            isGrading={Boolean(grading)}
+            onEdit={editAnswer}
+            onGrade={question => requestGrading([question])}
+          />
+          <aside className="sidebar" aria-label="채점">
+            <Scorecard answers={answers} hasStarted={hasStarted} />
+            <GradingActions
+              answers={answers}
+              hasStarted={hasStarted}
+              isModelAvailable={model.status !== 'unavailable'}
+              isPreparing={isPreparing}
+              modelMessage={model.status === 'preparing' && !isPreparing ? '' : modelMessage}
+              downloadPercent={downloadPercent}
+              isGrading={Boolean(grading)}
+              gradingMessage={gradingMessage}
+              onGrade={requestGrading}
+              onCancel={() => {
+                if (model.status === 'preparing') model.controller.abort()
+                grading?.abort()
+              }}
+            />
+          </aside>
+          {isDialogOpen && (
+            <PrepareDialog
+              onClose={() => {
+                setIsDialogOpen(false)
+                setRequested(undefined)
+              }}
+              onConfirm={() => {
+                setIsDialogOpen(false)
+                loadModel(false)
+              }}
+            />
+          )}
+        </div>
+      </main>
+      <ScrollRestoration />
+    </>
   )
 }

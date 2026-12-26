@@ -1,6 +1,15 @@
-import { flushSync } from 'react-dom'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { App } from './App.tsx'
 
-// 주소에 #answer-A-1처럼 문항이 적혀 있으면 브라우저가 페이지를 연 직후 그 칸을 찾으므로, 그 전에 화면을 다 그린다.
-flushSync(() => createRoot(document.getElementById('root')!).render(<App />))
+const router = createBrowserRouter([
+  { path: '/', element: <Navigate to="/informatics-computer/2027" replace /> },
+  { path: '/informatics-computer/2027', element: <App /> },
+], { basename: '/rubric/' })
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+)
