@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Answer } from "./domain.ts";
 import { exam } from "./exam.ts";
 
@@ -10,10 +10,13 @@ const gradedWith = JSON.stringify([gradingVersion, exam.questions]);
 /** 사용자의 답안. 바꾸면 화면에 반영하고 브라우저에도 저장한다. */
 export function useAnswers() {
   const [answers, setAnswers] = useState(readAnswers);
+  /** 오래 걸리는 작업이 끝난 뒤에도 가장 최근 답안을 읽을 수 있게 둔다. */
+  const latestAnswersRef = useRef(answers);
   const [draftMessage, setDraftMessage] =
     useState("이 브라우저에 자동으로 저장해요.");
 
   function changeAnswers(next: Answer[]) {
+    latestAnswersRef.current = next;
     setAnswers(next);
     try {
       saveAnswers(next);
@@ -25,7 +28,7 @@ export function useAnswers() {
     }
   }
 
-  return { answers, changeAnswers, draftMessage };
+  return { answers, latestAnswersRef, changeAnswers, draftMessage };
 }
 
 function readAnswers(): Answer[] {
