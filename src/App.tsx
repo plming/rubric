@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { ScrollRestoration } from "react-router";
 import { isBlank } from "./answer-sheet.ts";
 import { AnswerArea } from "./components/AnswerArea.tsx";
@@ -122,12 +122,14 @@ export function App() {
   }
 
   // 기다리던 채점을 이어서 한다. 답안을 쓰는 중이면 채점하느라 입력이 막히지 않게 시작하지 않는다.
+  const gradeRequested = useEffectEvent(gradeQuestions);
   useEffect(() => {
     if (model.status !== "ready" || !requested) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 채점을 한 번만 시작하도록 요청을 비운다.
     setRequested(undefined);
     if (document.activeElement instanceof HTMLTextAreaElement)
       setGradingMessage("이제 채점할 수 있어요.");
-    else gradeQuestions(requested);
+    else gradeRequested(requested);
   }, [model, requested]);
 
   async function gradeQuestions(questions: Question[]) {
@@ -199,9 +201,11 @@ export function App() {
       document.getElementById("scorecard")!.togglePopover(true);
   }
 
+  const checkModelOnStart = useEffectEvent(checkModel);
   useEffect(() => {
     const controller = new AbortController();
-    checkModel(controller);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저에 물어본 결과를 받은 뒤에 상태를 바꾼다.
+    checkModelOnStart(controller);
     return () => controller.abort();
   }, []);
 
