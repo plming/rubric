@@ -37,10 +37,10 @@ export function QuestionRow({
 
   // 저장된 답안을 이어 쓸 수 있게 처음 커서를 글 끝에 둔다. 두지 않으면 글 앞에서 시작한다.
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(
-    () => inputRef.current!.setSelectionRange(text.length, text.length),
-    [],
-  );
+  useEffect(() => {
+    const input = inputRef.current!;
+    input.setSelectionRange(input.value.length, input.value.length);
+  }, []);
 
   // 답안을 고치면 gradingResults를 넘기지 않아 옛 채점 결과가 사라진다.
   return (

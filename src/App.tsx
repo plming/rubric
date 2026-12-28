@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { ScrollRestoration } from "react-router";
 import { isBlank } from "./answer-sheet.ts";
 import { AnswerArea } from "./components/AnswerArea.tsx";
@@ -22,11 +22,33 @@ import { useAnswers } from "./useAnswers.ts";
 /** unavailable은 아직 확인하지 못했거나 이 브라우저에서 쓸 수 없는 상태다. */
 type Model =
   | { status: "unavailable" | "notStored" | "stored" }
-  | { status: "preparing"; controller: AbortController; isStored: boolean }
+  | {
+      status: "preparing";
+      controller: AbortController;
+      isStored: boolean;
+      /** 불러오지 못하면 undefined가 된다. */
+      loading: Promise<Grader | undefined>;
+    }
   | { status: "ready"; grader: Grader };
 
+type CheckedModel = "unsupported" | "stored" | "notStored" | "unknown";
+
+/** 이 브라우저에서 채점할 수 있는지, AI가 저장되어 있는지 확인한다. */
+async function checkModel(): Promise<CheckedModel> {
+  // 실행 엔진의 JSPI 빌드가 쓰는 기능
+  const hasJspi = "Suspending" in WebAssembly;
+  if (!hasJspi || !(await navigator.gpu?.requestAdapter().catch(() => null)))
+    return "unsupported";
+  try {
+    return (await isModelStored()) ? "stored" : "notStored";
+  } catch {
+    return "unknown";
+  }
+}
+
 export function App() {
-  const { answers, changeAnswers, draftMessage } = useAnswers();
+  const { answers, latestAnswersRef, changeAnswers, draftMessage } =
+    useAnswers();
 
   const [model, setModel] = useState<Model>({ status: "unavailable" });
   const [modelMessage, setModelMessage] = useState(
@@ -52,40 +74,9 @@ export function App() {
     setGradingMessage("");
   }
 
-  async function checkModel(controller: AbortController) {
-    // 실행 엔진의 JSPI 빌드가 쓰는 기능
-    const hasJspi = "Suspending" in WebAssembly;
-    if (
-      !hasJspi ||
-      !(await navigator.gpu?.requestAdapter().catch(() => null))
-    ) {
-      setModelMessage(
-        "이 브라우저에서는 채점할 수 없어요. 최신 크롬이나 사파리에서 열어 주세요.",
-      );
-      return;
-    }
-    try {
-      const isStored = await isModelStored();
-      if (controller.signal.aborted) return;
-      if (isStored) {
-        await loadModel(true, controller);
-      } else {
-        setModel({ status: "notStored" });
-        setModelMessage("");
-      }
-    } catch {
-      setModel({ status: "notStored" });
-      setModelMessage(
-        "저장된 AI가 있는지 확인하지 못했어요. 채점하기를 누르면 새로 받아요.",
-      );
-    }
-  }
-
-  async function loadModel(
-    isStored: boolean,
-    controller = new AbortController(),
-  ) {
-    setModel({ status: "preparing", controller, isStored });
+  function loadModel(isStored: boolean, controller = new AbortController()) {
+    const loading = startGrader(controller);
+    setModel({ status: "preparing", controller, isStored, loading });
     setModelMessage(
       isStored
         ? "채점을 준비하고 있어요."
@@ -93,6 +84,10 @@ export function App() {
     );
     setDownloadPercent(undefined);
     setGradingMessage("");
+    return loading;
+  }
+
+  async function startGrader(controller: AbortController) {
     try {
       // 1%가 바뀔 때만 화면을 다시 그리도록 소수점 아래는 버린다.
       const grader = await loadGrader(controller.signal, (percent) =>
@@ -100,6 +95,7 @@ export function App() {
       );
       setModel({ status: "ready", grader });
       setModelMessage("");
+      return grader;
     } catch {
       setRequested(undefined);
       const isStoredNow = await isModelStored().catch(() => false);
@@ -115,23 +111,33 @@ export function App() {
   }
 
   function requestGrading(questions: Question[]) {
-    if (model.status === "ready") return void gradeQuestions(questions);
+    if (model.status === "ready")
+      return void gradeQuestions(model.grader, questions);
     setRequested(questions);
     if (model.status === "notStored") setIsDialogOpen(true);
-    else if (model.status === "stored") loadModel(true);
+    else if (model.status === "stored")
+      gradeWhenLoaded(loadModel(true), questions);
+    else if (model.status === "preparing")
+      gradeWhenLoaded(model.loading, questions);
   }
 
-  // 기다리던 채점을 이어서 한다. 답안을 쓰는 중이면 채점하느라 입력이 막히지 않게 시작하지 않는다.
-  useEffect(() => {
-    if (model.status !== "ready" || !requested) return;
+  /** AI가 준비되면 이어서 채점한다. 답안을 쓰는 중이면 채점하느라 입력이 막히지 않게 시작하지 않는다. */
+  async function gradeWhenLoaded(
+    loading: Promise<Grader | undefined>,
+    questions: Question[],
+  ) {
+    const grader = await loading;
+    if (!grader) return;
     setRequested(undefined);
     if (document.activeElement instanceof HTMLTextAreaElement)
       setGradingMessage("이제 채점할 수 있어요.");
-    else gradeQuestions(requested);
-  }, [model, requested]);
+    else await gradeQuestions(grader, questions);
+  }
 
-  async function gradeQuestions(questions: Question[]) {
-    if (grading || model.status !== "ready") return;
+  async function gradeQuestions(grader: Grader, questions: Question[]) {
+    if (grading) return;
+    // AI를 기다리는 동안 고친 답안까지 채점하도록, 버튼을 누른 때가 아니라 지금의 답안을 읽는다.
+    const answers = latestAnswersRef.current;
     const controller = new AbortController();
     setGrading(controller);
     setHasStarted(true);
@@ -139,7 +145,7 @@ export function App() {
       // 채점 버튼을 누르고 바로 스크롤할 수 있게 첫 채점을 조금 늦춘다.
       delayGrading(600);
     }
-    // answers는 버튼을 누른 때의 값에 머무르므로, 채점하며 바뀐 답안은 여기에 모은다.
+    // answers는 채점을 시작한 때의 값에 머무르므로, 채점하며 바뀐 답안은 여기에 모은다.
     let gradedAnswers = answers;
     try {
       for (const question of questions) {
@@ -167,12 +173,7 @@ export function App() {
           await waitForScrollEnd();
           if (controller.signal.aborted) break;
           gradingResults.push(
-            await gradeCriterion(
-              model.grader,
-              question,
-              criterionNumber,
-              answer,
-            ),
+            await gradeCriterion(grader, question, criterionNumber, answer),
           );
         }
         if (gradingResults.length < rubric.length) break;
@@ -199,9 +200,28 @@ export function App() {
       document.getElementById("scorecard")!.togglePopover(true);
   }
 
+  const showCheckedModel = useEffectEvent(
+    (checked: CheckedModel, controller: AbortController) => {
+      if (checked === "stored") return void loadModel(true, controller);
+      if (checked === "unsupported") {
+        setModelMessage(
+          "이 브라우저에서는 채점할 수 없어요. 최신 크롬이나 사파리에서 열어 주세요.",
+        );
+        return;
+      }
+      setModel({ status: "notStored" });
+      setModelMessage(
+        checked === "notStored"
+          ? ""
+          : "저장된 AI가 있는지 확인하지 못했어요. 채점하기를 누르면 새로 받아요.",
+      );
+    },
+  );
   useEffect(() => {
     const controller = new AbortController();
-    checkModel(controller);
+    checkModel().then((checked) => {
+      if (!controller.signal.aborted) showCheckedModel(checked, controller);
+    });
     return () => controller.abort();
   }, []);
 
@@ -280,7 +300,7 @@ export function App() {
               }}
               onConfirm={() => {
                 setIsDialogOpen(false);
-                loadModel(false);
+                if (requested) gradeWhenLoaded(loadModel(false), requested);
               }}
             />
           )}

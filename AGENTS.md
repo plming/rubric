@@ -10,12 +10,13 @@ This file provides guidance to coding agents when working with code in this repo
 npm ci
 npm run dev
 npm run typecheck
+npm run lint       # ESLint로 실수 찾기
 npm run format     # Prettier로 코드 모양 맞추기
 npm run build      # typecheck 후 dist/에 빌드
 npm run preview    # 빌드 결과 확인
 ```
 
-테스트와 린터는 없다. `main`에 푸시하면 GitHub Pages에 바로 배포된다(`.github/workflows/deploy.yml`).
+테스트는 없다. `main`에 푸시하면 GitHub Pages에 바로 배포된다(`.github/workflows/deploy.yml`).
 
 ## 채점 흐름
 

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
 import type { Stroke } from "../domain.ts";
 import { drawingHeight, drawStrokes } from "../drawing.ts";
 
@@ -45,15 +51,16 @@ export function DrawingBoard({
   }
 
   // 획이나 칸의 크기, 화면 모드(라이트·다크)가 바뀌면 다시 그린다.
+  const repaint = useEffectEvent(paint);
   useEffect(() => {
-    paint();
-    const observer = new ResizeObserver(paint);
+    repaint();
+    const observer = new ResizeObserver(repaint);
     observer.observe(canvasRef.current!);
     const darkMode = matchMedia("(prefers-color-scheme: dark)");
-    darkMode.addEventListener("change", paint);
+    darkMode.addEventListener("change", repaint);
     return () => {
       observer.disconnect();
-      darkMode.removeEventListener("change", paint);
+      darkMode.removeEventListener("change", repaint);
     };
   }, [strokes]);
 
