@@ -248,20 +248,20 @@ export function App() {
               />
             </picture>
           </h1>
+          <div className="intro">
+            <h2>
+              {exam.schoolYear}학년도 {exam.subject} 임용 가채점
+            </h2>
+            <p>
+              <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+              </svg>
+              답안을 서버로 보내지 않고 이 기기에서 채점해요.
+            </p>
+          </div>
         </div>
       </header>
       <main>
-        <div className="intro">
-          <h2>
-            {exam.schoolYear}학년도 {exam.subject} 임용 가채점
-          </h2>
-          <p>
-            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
-            </svg>
-            답안을 서버로 보내지 않고 이 기기에서 채점해요.
-          </p>
-        </div>
         <div className="workspace">
           <AnswerArea
             answers={answers}

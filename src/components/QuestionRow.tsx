@@ -143,7 +143,7 @@ function RubricList({
         const result = gradingResults[index];
         const score = result.isCorrect ? points : 0;
         return (
-          <li key={index}>
+          <li key={index} className={result.isCorrect ? undefined : "missed"}>
             <span
               className="verdict"
               role="img"
@@ -151,10 +151,12 @@ function RubricList({
             >
               <Mark score={score} points={points} />
             </span>
-            <div>
-              <p>{requirement}</p>
-              {!result.isCorrect && <p className="reason">{result.reason}</p>}
-            </div>
+            <p>
+              {requirement}{" "}
+              {!result.isCorrect && (
+                <span className="reason">{result.reason}</span>
+              )}
+            </p>
             <span className="criterion-points">
               {scoreFormat.format(score)} / {scoreFormat.format(points)}점
             </span>

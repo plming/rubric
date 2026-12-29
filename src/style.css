@@ -14,8 +14,6 @@
   --paper-shade: #f1f1ef;
   --desk: #e6e6e4;
   --rule: #c9c9c6;
-  --rule-soft: #e3e3e0;
-  --timing: var(--ink);
   color-scheme: light dark;
   font-family: var(--font-ui);
   font-weight: 500;
@@ -35,8 +33,6 @@
     --paper-shade: #2a2b30;
     --desk: #101114;
     --rule: #4a4c54;
-    --rule-soft: #34363c;
-    --timing: #7f818a;
   }
 }
 
@@ -150,9 +146,13 @@ main {
   padding-inline: 1.25rem;
 }
 .topbar-inner {
-  min-height: 3.75rem;
+  padding-block: 1rem;
   display: flex;
   align-items: center;
+  gap: 1.75rem;
+}
+main {
+  padding-top: 1.25rem;
 }
 .topbar h1 {
   line-height: 0;
@@ -163,10 +163,15 @@ main {
 }
 
 .intro {
-  padding-block: 1.75rem 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 1.5rem;
 }
 .intro h2 {
-  font-size: clamp(1.35rem, 3.4vw, 1.9rem);
+  font-size: 1.25rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
   word-break: keep-all;
@@ -175,8 +180,8 @@ main {
   display: flex;
   align-items: flex-start;
   gap: 0.35rem;
-  margin-top: 0.4rem;
   color: var(--ink-soft);
+  font-size: 0.92rem;
   word-break: keep-all;
 }
 
@@ -266,52 +271,29 @@ main {
 }
 
 .sheet {
-  --number-width: 4.75rem;
-  position: relative;
+  --number-width: 5.5rem;
+  /* 문항 사이의 선만 또렷하게 두고, 답안 줄은 글보다 흐리게 한다. */
+  --sheet-guide: color-mix(in srgb, var(--sheet-line) 38%, var(--paper));
   background: var(--paper);
-  padding: 2.4rem 1.25rem 1.25rem;
   margin-bottom: 1.25rem;
   scroll-margin-top: 0.75rem;
 }
 .sheet:focus {
   outline: none;
 }
-.sheet::before {
-  --tick: linear-gradient(var(--timing) 0 0);
-  content: "";
-  position: absolute;
-  inset: 0.9rem 1.25rem auto;
-  height: 0.8rem;
-  background:
-    var(--tick) left / 0.4rem 100% no-repeat,
-    var(--tick) 18% / 0.4rem 100% no-repeat,
-    var(--tick) 22% / 0.4rem 100% no-repeat,
-    repeating-linear-gradient(
-        90deg,
-        var(--timing) 0 0.4rem,
-        transparent 0 1.3rem
-      )
-      48% / 12.1rem 100% no-repeat,
-    var(--tick) 94% / 0.4rem 100% no-repeat,
-    var(--tick) right / 0.4rem 100% no-repeat;
-}
 .sheet-title,
-.sheet-meta,
 .number {
   color: var(--sheet-ink);
 }
 .sheet-title {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.75rem;
-  border: 2px solid var(--sheet-line);
-  border-bottom: 0;
-  padding: 0.7rem 0.8rem;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
 }
 .sheet-period {
-  border: 3px solid var(--sheet-line);
-  border-radius: 999px;
+  border-radius: 0.4rem;
   background: var(--sheet-tint);
   padding: 0.2rem 0.7rem 0.1rem;
   white-space: nowrap;
@@ -319,36 +301,15 @@ main {
 }
 .sheet h3 {
   text-wrap: balance;
-  font-size: clamp(0.9rem, 1.75vw, 1.2rem);
+  font-size: 1rem;
   line-height: 1.35;
-  text-align: center;
   word-break: keep-all;
 }
-.sheet-meta {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  border: 2px solid var(--sheet-line);
-  border-bottom-width: 1px;
-  font-size: 0.9rem;
-}
-.sheet-field,
 .sheet-pages {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem 0.7rem;
-  padding: 0.4rem 1rem;
-}
-.sheet-meta > * + * {
-  border-left: 1px solid var(--sheet-line);
-}
-.sheet-booklet {
-  background: var(--sheet-tint);
-}
-.sheet-booklet strong {
-  color: var(--pen);
-}
-.sheet-pages {
+  gap: 0.7rem;
+  font-size: 0.9rem;
   white-space: nowrap;
 }
 .sheet-pages a {
@@ -373,25 +334,21 @@ main {
   color: var(--paper);
 }
 
-.answer-grid {
-  border: 2px solid var(--sheet-line);
-  border-top-width: 1px;
-}
 .answer-row {
   display: grid;
   grid-template-columns: var(--number-width) minmax(0, 1fr);
 }
-.answer-row + .answer-row {
+.answer-row {
   border-top: 1px solid var(--sheet-line);
 }
 .number {
+  grid-row: span 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding-block: 0.5rem;
   background: var(--sheet-tint);
-  border-right: 1px solid var(--sheet-line);
   white-space: nowrap;
   font-size: 0.92rem;
   line-height: 1.35;
@@ -407,11 +364,11 @@ textarea {
   border: 0;
   border-radius: 0;
   background: transparent;
-  padding: 0 0.75rem;
+  padding: 0 1.25rem;
   color: var(--ink);
   font-family: var(--font-answer);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: var(--line);
   tab-size: 4;
   scroll-margin-top: 1rem;
@@ -437,7 +394,7 @@ textarea.code {
     ),
     repeating-linear-gradient(
       transparent 0 calc(var(--line) - 1px),
-      var(--sheet-line) 0 var(--line)
+      var(--sheet-guide) 0 var(--line)
     );
   background-attachment: local;
 }
@@ -448,7 +405,7 @@ textarea:focus-visible {
 
 .drawing-board {
   position: relative;
-  border-top: 1px solid var(--sheet-line);
+  border-top: 1px solid var(--sheet-guide);
 }
 .drawing-board canvas {
   display: block;
@@ -473,10 +430,8 @@ textarea:focus-visible {
 }
 
 .item-result {
-  grid-column: 1 / -1;
-  position: relative;
-  padding: 0.25rem 0.75rem;
-  border-top: 1px solid var(--sheet-line);
+  grid-column: 2;
+  padding: 0.5rem 1.25rem 0.75rem;
   font-size: 0.92rem;
   overflow-wrap: anywhere;
 }
@@ -498,11 +453,11 @@ textarea:focus-visible {
   margin-top: 0.3rem;
 }
 .earned strong {
-  font-size: 2.7rem;
+  font-size: 3.2rem;
 }
 .earned .mark {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.6rem;
+  height: 1.6rem;
 }
 .earned .mark path {
   stroke-width: 6;
@@ -511,15 +466,17 @@ textarea:focus-visible {
   list-style: none;
   padding: 0;
 }
-.rubric li:first-child {
-  border-top: 0;
-}
 .rubric li {
   display: grid;
   grid-template-columns: 1.4rem minmax(0, 1fr) auto;
   gap: 0.6rem;
-  padding-block: 0.5rem;
-  border-top: 1px solid var(--rule-soft);
+  padding-block: 0.25rem;
+  color: var(--ink-soft);
+}
+/* 점수를 잃은 기준이 먼저 보이도록 맞은 기준보다 진하게 한다. */
+.rubric .missed {
+  color: var(--ink);
+  font-weight: 700;
 }
 .verdict {
   display: grid;
@@ -534,7 +491,9 @@ textarea:focus-visible {
   stroke-width: 7;
 }
 .reason {
+  display: inline-block;
   color: var(--ink-soft);
+  font-weight: 500;
   font-size: 0.86rem;
 }
 .criterion-points {
@@ -799,11 +758,21 @@ progress {
   main {
     padding-inline: 1rem;
   }
+  .topbar-inner {
+    display: block;
+    padding-block: 0.9rem;
+  }
+  .logo {
+    height: 1.6rem;
+  }
   .intro {
-    padding-block: 1.25rem 1rem;
+    margin-top: 0.7rem;
   }
   .intro p {
-    font-size: 0.92rem;
+    font-size: 0.85rem;
+  }
+  main {
+    padding-top: 0.75rem;
   }
   .workspace {
     gap: 1rem;
@@ -833,37 +802,21 @@ progress {
   }
   .sheet {
     --number-width: 3.7rem;
-    padding: 2rem 0.5rem 0.75rem;
-  }
-  .sheet::before {
-    inset-inline: 0.5rem;
-    background-size:
-      0.3rem 100%,
-      0.3rem 100%,
-      0.3rem 100%,
-      6.8rem 100%,
-      0.3rem 100%,
-      0.3rem 100%;
   }
   .sheet-title {
-    gap: 0.5rem;
-    padding: 0.55rem 0.5rem;
+    gap: 0.6rem;
+    padding: 0.7rem 0.75rem;
+  }
+  .sheet h3 {
+    font-size: 0.85rem;
+  }
+  textarea,
+  .item-result {
+    padding-inline: 0.85rem;
   }
   .sheet-period {
     font-size: 0.85rem;
     padding-inline: 0.5rem;
-    border-width: 2px;
-  }
-  .sheet-meta {
-    font-size: 0.82rem;
-  }
-  .sheet-field,
-  .sheet-pages {
-    padding: 0.4rem 0.55rem;
-  }
-  .sheet-field {
-    flex-direction: column;
-    gap: 0;
   }
   .sheet-pages span {
     display: none;

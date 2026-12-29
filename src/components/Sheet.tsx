@@ -31,12 +31,6 @@ export function Sheet({
           </span>{" "}
           <strong>제1차 시험 답안지</strong>
         </h3>
-      </header>
-      <div className="sheet-meta">
-        <div className="sheet-field sheet-booklet">
-          <strong>전공 {paper}</strong>
-          <span>전용 답안지</span>
-        </div>
         <nav
           className="sheet-pages"
           aria-label={`전공 ${paper} 답안지 쪽 이동`}
@@ -53,11 +47,7 @@ export function Sheet({
             </Link>
           ))}
         </nav>
-        <div className="sheet-field">
-          <span>응시 과목</span>
-          <strong>{exam.subject}</strong>
-        </div>
-      </div>
+      </header>
       <div className="answer-grid">{children}</div>
     </section>
   );
